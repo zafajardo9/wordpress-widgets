@@ -6,7 +6,7 @@
 	<title>Omni Widget Pack Demo</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="assets/css/omni-widget-pack.css">
 	<link rel="stylesheet" href="assets/css/owp-filepino-hero.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/solid.min.css">
@@ -188,6 +188,9 @@
 		<a href="#owp-container">Site Container</a>
 		<a href="#owp-button">Button</a>
 		<a href="#owp-service-card">Service Card</a>
+		<a href="#owp-service-overview-card">Service Overview Card</a>
+		<a href="#owp-service-directory">Service Directory</a>
+		<a href="#owp-service-wheel">Service Wheel</a>
 		<a href="#owp-feature-card">Feature Card</a>
 		<a href="#owp-info-card">Info Card</a>
 		<a href="#owp-cta-banner">CTA Banner</a>
@@ -200,20 +203,10 @@
 	<section class="gallery-example" id="owp-navbar">
 		<h2>Navigation Bar</h2>
 		<div class="gallery-preview">
-			<header class="owp-navbar owp-widget">
-				<a class="owp-navbar__brand" href="#top">FilePino</a>
-				<nav class="owp-navbar__desktop" aria-label="Example site navigation">
-					<ul class="owp-nav-links">
-						<li><a class="owp-nav-link" href="#top">Home</a></li>
-						<li><a class="owp-nav-link" href="#owp-service-card">Services</a></li>
-						<li><a class="owp-nav-link" href="#owp-accordion">FAQ</a></li>
-						<li><a class="owp-action owp-action--primary" href="#contact">Talk to Us</a></li>
-					</ul>
-				</nav>
-				<button class="owp-navbar__open" type="button" aria-haspopup="dialog" aria-controls="demo-menu" aria-expanded="false" hidden>Menu</button>
-				<dialog class="owp-navbar__drawer" id="demo-menu" aria-label="Example site navigation">
-					<form method="dialog"><button class="owp-navbar__close" type="submit">Close menu</button></form>
-					<nav aria-label="Mobile site navigation">
+			<div class="owp-navbar__frame">
+				<header class="owp-navbar owp-widget">
+					<a class="owp-navbar__brand" href="#top">FilePino</a>
+					<nav class="owp-navbar__desktop" aria-label="Example site navigation">
 						<ul class="owp-nav-links">
 							<li><a class="owp-nav-link" href="#top">Home</a></li>
 							<li><a class="owp-nav-link" href="#owp-service-card">Services</a></li>
@@ -221,8 +214,20 @@
 							<li><a class="owp-action owp-action--primary" href="#contact">Talk to Us</a></li>
 						</ul>
 					</nav>
-				</dialog>
-			</header>
+					<button class="owp-navbar__open" type="button" aria-haspopup="dialog" aria-controls="demo-menu" aria-expanded="false" aria-label="Open menu" hidden><span class="owp-navbar__burger" aria-hidden="true"></span></button>
+					<dialog class="owp-navbar__drawer" id="demo-menu" aria-label="Example site navigation">
+						<form class="owp-navbar__drawer-bar" method="dialog"><button class="owp-navbar__close" type="submit" aria-label="Close menu"><span class="owp-navbar__close-icon" aria-hidden="true"></span></button></form>
+						<nav aria-label="Mobile site navigation">
+							<ul class="owp-nav-links">
+								<li><a class="owp-nav-link" href="#top">Home</a></li>
+								<li><a class="owp-nav-link" href="#owp-service-card">Services</a></li>
+								<li><a class="owp-nav-link" href="#owp-accordion">FAQ</a></li>
+								<li><a class="owp-action owp-action--primary" href="#contact">Talk to Us</a></li>
+							</ul>
+						</nav>
+					</dialog>
+				</header>
+			</div>
 		</div>
 	</section>
 
@@ -274,6 +279,267 @@
 		</div>
 	</section>
 
+	<section class="gallery-example" id="owp-service-wheel">
+		<h2>Service Wheel</h2>
+		<div class="gallery-preview">
+			<div class="owp-service-wheel-shell">
+				<section class="owp-service-wheel owp-widget owp-service-wheel--wheel-only" aria-label="Service Wheel">
+					<div class="owp-service-wheel__diagram" style="--owp-wheel-caption-width:22.500%;--owp-wheel-caption-scale:1.000;">
+						<div class="owp-service-wheel__center">
+							<img src="assets/images/services/filepino-logo.png" alt="FilePino" width="1600" height="417">					</div>
+						<svg class="owp-service-wheel__clips" width="0" height="0" aria-hidden="true" focusable="false">
+							<defs>
+								<path id="owp-wheel-demo-shape-0" fill-rule="evenodd" clip-rule="evenodd" d="M 0.41221 0.28976 L 0.37277 0.19530 C 0.36758 0.18286 0.38730 0.20598 0.39987 0.19790 0.41744 0.18569 0.39488 0.13167 0.37376 0.13536 0.35911 0.13846 0.36164 0.16865 0.35645 0.15621 L 0.32071 0.07063 A 0.46850 0.46474 0 0 1 0.67929 0.07063 L 0.64355 0.15621 C 0.63836 0.16865 0.65808 0.14553 0.67066 0.15361 0.68822 0.16582 0.66567 0.21983 0.64454 0.21615 0.62989 0.21304 0.63242 0.18286 0.62723 0.19530 L 0.58779 0.28976 A 0.22940 0.22756 0 0 0 0.41221 0.28976 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-0" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-0"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-0" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-0"></use>
+									<use href="#owp-wheel-demo-shape-0" transform="translate(0.00000 -0.02400)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-1" fill-rule="evenodd" clip-rule="evenodd" d="M 0.58779 0.28976 L 0.62723 0.19530 C 0.63242 0.18286 0.62989 0.21304 0.64454 0.21615 0.66567 0.21983 0.68822 0.16582 0.67066 0.15361 0.65808 0.14553 0.63836 0.16865 0.64355 0.15621 L 0.67929 0.07063 A 0.46850 0.46474 0 0 1 0.93284 0.32215 L 0.84657 0.35760 C 0.83403 0.36275 0.86446 0.36024 0.86759 0.37477 0.87130 0.39573 0.81685 0.41810 0.80454 0.40068 0.79640 0.38820 0.81970 0.36864 0.80716 0.37379 L 0.71194 0.41291 A 0.22940 0.22756 0 0 0 0.58779 0.28976 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-1" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-1"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-1" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-1"></use>
+									<use href="#owp-wheel-demo-shape-1" transform="translate(0.01697 -0.01697)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-2" fill-rule="evenodd" clip-rule="evenodd" d="M 0.71194 0.41291 L 0.80716 0.37379 C 0.81970 0.36864 0.79640 0.38820 0.80454 0.40068 0.81685 0.41810 0.87130 0.39573 0.86759 0.37477 0.86446 0.36024 0.83403 0.36275 0.84657 0.35760 L 0.93284 0.32215 A 0.46850 0.46474 0 0 1 0.93284 0.67785 L 0.84657 0.64240 C 0.83403 0.63725 0.85733 0.65682 0.84919 0.66929 0.83688 0.68671 0.78243 0.66434 0.78614 0.64339 0.78927 0.62885 0.81970 0.63136 0.80716 0.62621 L 0.71194 0.58709 A 0.22940 0.22756 0 0 0 0.71194 0.41291 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-2" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-2"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-2" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-2"></use>
+									<use href="#owp-wheel-demo-shape-2" transform="translate(0.02400 0.00000)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-3" fill-rule="evenodd" clip-rule="evenodd" d="M 0.71194 0.58709 L 0.80716 0.62621 C 0.81970 0.63136 0.78927 0.62885 0.78614 0.64339 0.78243 0.66434 0.83688 0.68671 0.84919 0.66929 0.85733 0.65682 0.83403 0.63725 0.84657 0.64240 L 0.93284 0.67785 A 0.46850 0.46474 0 0 1 0.67929 0.92937 L 0.64355 0.84379 C 0.63836 0.83135 0.64089 0.86154 0.62624 0.86464 0.60512 0.86833 0.58256 0.81431 0.60013 0.80210 0.61270 0.79402 0.63242 0.81714 0.62723 0.80470 L 0.58779 0.71024 A 0.22940 0.22756 0 0 0 0.71194 0.58709 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-3" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-3"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-3" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-3"></use>
+									<use href="#owp-wheel-demo-shape-3" transform="translate(0.01697 0.01697)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-4" fill-rule="evenodd" clip-rule="evenodd" d="M 0.58779 0.71024 L 0.62723 0.80470 C 0.63242 0.81714 0.61270 0.79402 0.60013 0.80210 0.58256 0.81431 0.60512 0.86833 0.62624 0.86464 0.64089 0.86154 0.63836 0.83135 0.64355 0.84379 L 0.67929 0.92937 A 0.46850 0.46474 0 0 1 0.32071 0.92937 L 0.35645 0.84379 C 0.36164 0.83135 0.34192 0.85447 0.32934 0.84639 0.31178 0.83418 0.33433 0.78017 0.35546 0.78385 0.37011 0.78696 0.36758 0.81714 0.37277 0.80470 L 0.41221 0.71024 A 0.22940 0.22756 0 0 0 0.58779 0.71024 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-4" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-4"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-4" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-4"></use>
+									<use href="#owp-wheel-demo-shape-4" transform="translate(0.00000 0.02400)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-5" fill-rule="evenodd" clip-rule="evenodd" d="M 0.41221 0.71024 L 0.37277 0.80470 C 0.36758 0.81714 0.37011 0.78696 0.35546 0.78385 0.33433 0.78017 0.31178 0.83418 0.32934 0.84639 0.34192 0.85447 0.36164 0.83135 0.35645 0.84379 L 0.32071 0.92937 A 0.46850 0.46474 0 0 1 0.06716 0.67785 L 0.15343 0.64240 C 0.16597 0.63725 0.13554 0.63976 0.13241 0.62523 0.12870 0.60427 0.18315 0.58190 0.19546 0.59932 0.20360 0.61180 0.18030 0.63136 0.19284 0.62621 L 0.28806 0.58709 A 0.22940 0.22756 0 0 0 0.41221 0.71024 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-5" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-5"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-5" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-5"></use>
+									<use href="#owp-wheel-demo-shape-5" transform="translate(-0.01697 0.01697)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-6" fill-rule="evenodd" clip-rule="evenodd" d="M 0.28806 0.58709 L 0.19284 0.62621 C 0.18030 0.63136 0.20360 0.61180 0.19546 0.59932 0.18315 0.58190 0.12870 0.60427 0.13241 0.62523 0.13554 0.63976 0.16597 0.63725 0.15343 0.64240 L 0.06716 0.67785 A 0.46850 0.46474 0 0 1 0.06716 0.32215 L 0.15343 0.35760 C 0.16597 0.36275 0.14267 0.34318 0.15081 0.33071 0.16312 0.31329 0.21757 0.33566 0.21386 0.35661 0.21073 0.37115 0.18030 0.36864 0.19284 0.37379 L 0.28806 0.41291 A 0.22940 0.22756 0 0 0 0.28806 0.58709 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-6" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-6"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-6" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-6"></use>
+									<use href="#owp-wheel-demo-shape-6" transform="translate(-0.02400 0.00000)"></use>
+								</clipPath>
+								<path id="owp-wheel-demo-shape-7" fill-rule="evenodd" clip-rule="evenodd" d="M 0.28806 0.41291 L 0.19284 0.37379 C 0.18030 0.36864 0.21073 0.37115 0.21386 0.35661 0.21757 0.33566 0.16312 0.31329 0.15081 0.33071 0.14267 0.34318 0.16597 0.36275 0.15343 0.35760 L 0.06716 0.32215 A 0.46850 0.46474 0 0 1 0.32071 0.07063 L 0.35645 0.15621 C 0.36164 0.16865 0.35911 0.13846 0.37376 0.13536 0.39488 0.13167 0.41744 0.18569 0.39987 0.19790 0.38730 0.20598 0.36758 0.18286 0.37277 0.19530 L 0.41221 0.28976 A 0.22940 0.22756 0 0 0 0.28806 0.41291 Z"></path>
+								<clipPath id="owp-wheel-demo-clip-7" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-7"></use>
+								</clipPath>
+								<clipPath id="owp-wheel-demo-raised-clip-7" clipPathUnits="objectBoundingBox">
+									<use href="#owp-wheel-demo-shape-7"></use>
+									<use href="#owp-wheel-demo-shape-7" transform="translate(-0.01697 -0.01697)"></use>
+								</clipPath>
+							</defs>
+						</svg>
+						<div class="owp-service-wheel__choices" aria-label="Services">
+							<div class="owp-service-wheel__option elementor-repeater-item-1819001" role="presentation" style="--owp-wheel-x:50.000%;--owp-wheel-y:14.423%;--owp-wheel-lift-x:0.000%;--owp-wheel-lift-y:-2.400%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-0"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Explore</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-0);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-0);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-0ba7583" role="presentation" style="--owp-wheel-x:75.360%;--owp-wheel-y:24.843%;--owp-wheel-lift-x:1.697%;--owp-wheel-lift-y:-1.697%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-1"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-file-signature" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Register</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-1);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-1);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-4604e45" role="presentation" style="--owp-wheel-x:85.864%;--owp-wheel-y:50.000%;--owp-wheel-lift-x:2.400%;--owp-wheel-lift-y:0.000%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-2"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Comply</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-2);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-2);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-08bd40c" role="presentation" style="--owp-wheel-x:75.360%;--owp-wheel-y:75.157%;--owp-wheel-lift-x:1.697%;--owp-wheel-lift-y:1.697%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-3"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-calculator" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Account</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-3);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-3);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-79b719d" role="presentation" style="--owp-wheel-x:50.000%;--owp-wheel-y:85.577%;--owp-wheel-lift-x:0.000%;--owp-wheel-lift-y:2.400%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-4"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Manage People</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-4);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-4);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-ade01a5" role="presentation" style="--owp-wheel-x:24.640%;--owp-wheel-y:75.157%;--owp-wheel-lift-x:-1.697%;--owp-wheel-lift-y:1.697%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-5"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-sync-alt" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Maintain</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-5);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-5);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-db5eb84" role="presentation" style="--owp-wheel-x:14.136%;--owp-wheel-y:50.000%;--owp-wheel-lift-x:-2.400%;--owp-wheel-lift-y:0.000%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-6"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-headset" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Support</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-6);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-6);" aria-hidden="true"></span>
+							</div>
+							<div class="owp-service-wheel__option elementor-repeater-item-8c9660e" role="presentation" style="--owp-wheel-x:24.640%;--owp-wheel-y:24.843%;--owp-wheel-lift-x:-1.697%;--owp-wheel-lift-y:-1.697%;">
+								<div class="owp-service-wheel__piece-art">
+									<svg class="owp-service-wheel__piece-shape" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+										<use href="#owp-wheel-demo-shape-7"></use>
+									</svg>
+									<span class="owp-service-wheel__piece-caption">
+										<span class="owp-service-wheel__piece-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+										<span class="owp-service-wheel__piece-label">Grow</span>
+									</span>
+								</div>
+								<span class="owp-service-wheel__piece-hit-area" style="--owp-wheel-clip:url(#owp-wheel-demo-clip-7);--owp-wheel-raised-clip:url(#owp-wheel-demo-raised-clip-7);" aria-hidden="true"></span>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</section>
+
+	<section class="gallery-example" id="owp-service-overview-card">
+		<h2>Service Overview Card</h2>
+		<div class="owp-service-overview-shell">
+			<article class="owp-service-overview owp-widget">
+				<div class="owp-service-overview__copy">
+					<h3 class="owp-service-overview__title">Business Formation</h3>
+					<p class="owp-service-overview__subtitle">We Lay the Groundwork for Your Business.</p>
+					<div class="owp-service-overview__description"><p>We help turn your business plans into a legally established entity by managing the documentation, registrations, and requirements needed to start your business operations.</p></div>
+				</div>
+				<div class="owp-service-overview__aside">
+					<img class="owp-service-overview__image" src="assets/images/cta-team.jpg" alt="" loading="lazy">
+					<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+				</div>
+			</article>
+		</div>
+	</section>
+
+	<div class="gallery-example" id="owp-service-directory">
+		<section class="owp-service-directory owp-widget">
+			<h2 class="owp-service-directory__title">Our <span>Services</span></h2>
+			<p class="owp-service-directory__intro">Find the support your business needs.</p>
+			<div class="owp-service-directory__cards owp-service-overview-shell">
+				<article class="owp-service-overview owp-widget">
+					<div class="owp-service-overview__copy">
+						<h3 class="owp-service-overview__title">Business Formation</h3>
+						<p class="owp-service-overview__subtitle">We Lay the Groundwork for Your Business.</p>
+						<div class="owp-service-overview__description"><p>Business establishment services that help entrepreneurs and companies legally set up, register, and prepare their business to operate in the Philippines.</p></div>
+					</div>
+					<div class="owp-service-overview__aside">
+						<img class="owp-service-overview__image" src="assets/images/services/business-formation.jpg" alt="" loading="lazy">
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+					</div>
+				</article>
+				<article class="owp-service-overview owp-widget">
+					<div class="owp-service-overview__copy">
+						<h3 class="owp-service-overview__title">Business Operations &amp; Outsourcing</h3>
+						<p class="owp-service-overview__subtitle">We Keep Your Business Moving</p>
+						<div class="owp-service-overview__description"><p>Ongoing business support for established companies operating in the Philippines. We help you manage financial, people, intellectual property, and administrative requirements and maintain compliance.</p></div>
+					</div>
+					<div class="owp-service-overview__aside">
+						<img class="owp-service-overview__image" src="assets/images/services/business-operations.jpg" alt="" loading="lazy">
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+					</div>
+				</article>
+				<article class="owp-service-overview owp-widget">
+					<div class="owp-service-overview__copy">
+						<h3 class="owp-service-overview__title">Business Compliance &amp; Corporate Changes</h3>
+						<p class="owp-service-overview__subtitle">We Lay the Groundwork for Your Business.</p>
+						<div class="owp-service-overview__description"><p>Ongoing regulatory and corporate services to help businesses in the Philippines maintain required permits and registrations. We also help you properly implement changes to your company, business activities, or operating status.</p></div>
+					</div>
+					<div class="owp-service-overview__aside">
+						<img class="owp-service-overview__image" src="assets/images/services/business-compliance.jpg" alt="" loading="lazy">
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+					</div>
+				</article>
+				<article class="owp-service-overview owp-widget">
+					<div class="owp-service-overview__copy">
+						<h3 class="owp-service-overview__title">Philippine Visas &amp; Immigration</h3>
+						<p class="owp-service-overview__subtitle">We Help You Navigate Your Philippine Journey.</p>
+						<div class="owp-service-overview__description"><p>We help foreign nationals obtain the appropriate Philippine visas, work permits, and immigration documentation. This support helps you work, stay, or conduct permitted activities in the Philippines.</p></div>
+					</div>
+					<div class="owp-service-overview__aside">
+						<img class="owp-service-overview__image" src="assets/images/services/philippine-visas.jpg" alt="" loading="lazy">
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+					</div>
+				</article>
+				<article class="owp-service-overview owp-widget">
+					<div class="owp-service-overview__copy">
+						<h3 class="owp-service-overview__title">Specialized Services</h3>
+						<p class="owp-service-overview__subtitle">We Address the Needs That Require a Specialized Approach.</p>
+						<div class="owp-service-overview__description"><p>Specialized business services that address specific legal, commercial, operational, or other needs beyond FilePino’s core formation, ongoing business support, and compliance services. This category may expand as additional specialized services are developed and offered by FilePino.</p></div>
+					</div>
+					<div class="owp-service-overview__aside">
+						<img class="owp-service-overview__image" src="assets/images/services/specialized-services.jpg" alt="" loading="lazy">
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+					</div>
+				</article>
+			</div>
+		</section>
+	</div>
+
 	<section class="gallery-example" id="owp-service-card">
 		<h2>Service Card</h2>
 		<div class="gallery-preview">
@@ -315,14 +581,16 @@
 	<section class="gallery-example" id="owp-cta-banner">
 		<h2>CTA Banner</h2>
 		<div class="gallery-preview gallery-cta">
-			<div class="owp-cta-banner owp-cta-banner--split owp-widget">
-				<div class="owp-cta-banner__photo"><img src="assets/images/cta-team.jpg" alt="" loading="lazy"></div>
-				<div class="owp-cta-banner__copy">
-					<span class="owp-cta-banner__eyebrow">Ready to move forward?</span>
-					<h3 class="owp-widget-heading">Build your business<br>with <span class="owp-cta-banner__highlight">confidence.</span></h3>
-					<div class="owp-cta-banner__description"><p>You focus on your business. FilePino supports the corporate infrastructure behind it.</p></div>
-					<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
-					<div class="owp-cta-banner__note"><p>Let’s find the right support for your business.</p></div>
+			<div class="owp-cta-banner-shell">
+				<div class="owp-cta-banner owp-cta-banner--split owp-widget">
+					<div class="owp-cta-banner__photo"><img src="assets/images/cta-team.jpg" alt="" loading="lazy"></div>
+					<div class="owp-cta-banner__copy">
+						<span class="owp-cta-banner__eyebrow">Ready to move forward?</span>
+						<h3 class="owp-widget-heading">Build your business<br>with <span class="owp-cta-banner__highlight">confidence.</span></h3>
+						<div class="owp-cta-banner__description"><p>You focus on your business. FilePino supports the corporate infrastructure behind it.</p></div>
+						<a class="owp-action owp-action--primary" href="#contact">Talk to Us</a>
+						<div class="owp-cta-banner__note"><p>Let’s find the right support for your business.</p></div>
+					</div>
 				</div>
 			</div>
 		</div>

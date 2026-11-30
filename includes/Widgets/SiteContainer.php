@@ -9,7 +9,7 @@ use Omni\WidgetPack\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-final class SiteContainer extends Widget_Nested_Base {
+class SiteContainer extends Widget_Nested_Base {
 	public function get_name() {
 		return 'owp-container';
 	}
@@ -101,6 +101,46 @@ final class SiteContainer extends Widget_Nested_Base {
 			'label' => esc_html__( 'Appearance', 'omni-widget-pack' ),
 			'tab' => Controls_Manager::TAB_STYLE,
 		) );
+		$this->register_background_preset();
+		$this->add_group_control( Group_Control_Background::get_type(), array(
+			'name' => 'background',
+			'types' => array( 'classic', 'gradient' ),
+			'selector' => $shell,
+		) );
+		$this->add_control( 'text_color', array(
+			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $shell => 'color: {{VALUE}};' ),
+		) );
+
+		$this->add_group_control( Group_Control_Typography::get_type(), array(
+			'name' => 'base_typography',
+			'label' => esc_html__( 'Base Typography', 'omni-widget-pack' ),
+			'selector' => $shell,
+			'fields_options' => array(
+				'font_family' => array(
+					'render_type' => 'template',
+					'selectors' => array(
+						'{{SELECTOR}}' => '--owp-base-font: "{{VALUE}}", sans-serif; --owp-heading-font: "{{VALUE}}", sans-serif;',
+					),
+				),
+				'typography' => array( 'render_type' => 'template' ),
+				'line_height' => array(
+					'size_units' => array( 'em', 'px', 'rem' ),
+					'selectors' => array( '{{SELECTOR}}' => '--owp-base-line-height: {{SIZE}}{{UNIT}};' ),
+				),
+			),
+		) );
+		$this->add_control( 'heading_font', array(
+			'label' => esc_html__( 'Heading Font Family', 'omni-widget-pack' ),
+			'type' => Controls_Manager::FONT,
+			'render_type' => 'template',
+			'selectors' => array( $shell => '--owp-heading-font: "{{VALUE}}", sans-serif;' ),
+		) );
+		$this->end_controls_section();
+	}
+
+	protected function register_background_preset() {
 		$this->add_control( 'surface', array(
 			'label' => esc_html__( 'Background Preset', 'omni-widget-pack' ),
 			'type' => Controls_Manager::SELECT,
@@ -112,46 +152,42 @@ final class SiteContainer extends Widget_Nested_Base {
 			),
 			'prefix_class' => 'owp-surface-',
 		) );
-		$this->add_group_control( Group_Control_Background::get_type(), array(
-			'name' => 'background',
-			'types' => array( 'classic', 'gradient' ),
-			'selector' => $shell,
-		) );
-		$this->add_control( 'text_color', array(
-			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
-			'type' => Controls_Manager::COLOR,
-			'selectors' => array( $shell => 'color: {{VALUE}};' ),
-		) );
-		$this->add_group_control( Group_Control_Typography::get_type(), array(
-			'name' => 'base_typography',
-			'label' => esc_html__( 'Base Typography', 'omni-widget-pack' ),
-			'selector' => $shell,
-			'fields_options' => array(
-				'line_height' => array(
-					'size_units' => array( 'em', 'px', 'rem' ),
-					'selectors' => array( '{{SELECTOR}}' => '--owp-base-line-height: {{SIZE}}{{UNIT}};' ),
-				),
-			),
-		) );
-		$this->add_control( 'heading_font', array(
-			'label' => esc_html__( 'Heading Font Family', 'omni-widget-pack' ),
-			'type' => Controls_Manager::FONT,
-			'selectors' => array( $shell => '--owp-heading-font: "{{VALUE}}";' ),
-		) );
-		$this->end_controls_section();
+	}
+
+	protected function get_shell_classes() {
+		return 'owp-container';
 	}
 
 	protected function render() {
-		?>
-		<div class="owp-container"><div class="owp-container__inner">
-			<?php foreach ( $this->get_children() as $child ) {
-				$child->print_element();
-			} ?>
-		</div></div>
-		<?php
+		$this->render_shell( true );
 	}
 
 	protected function content_template() {
-		?><div class="owp-container"><div class="owp-container__inner"></div></div><?php
+		$this->render_shell( false );
+	}
+
+	private function render_shell( $print_children ) {
+		$classes = $this->get_shell_classes();
+		if ( $print_children ) {
+			$settings = $this->get_settings_for_display();
+			if ( ! empty( $settings['base_typography_font_family'] ) || ! empty( $settings['__globals__']['base_typography_typography'] ) ) {
+				$classes .= ' owp-container--base-font';
+			}
+			if ( ! empty( $settings['heading_font'] ) ) {
+				$classes .= ' owp-container--heading-font';
+			}
+		}
+		?>
+		<div class="<?php echo esc_attr( $classes ); ?><?php if ( ! $print_children ) : ?>
+			<# if ( ( settings.base_typography_typography === 'custom' && settings.base_typography_font_family ) || ( settings.__globals__ && settings.__globals__.base_typography_typography ) ) { #> owp-container--base-font<# } #>
+			<# if ( settings.heading_font ) { #> owp-container--heading-font<# } #>
+		<?php endif; ?>"><div class="owp-container__inner">
+			<?php if ( $print_children ) {
+				foreach ( $this->get_children() as $child ) {
+					$child->print_element();
+				}
+			} ?>
+		</div></div>
+		<?php
 	}
 }

@@ -31,6 +31,7 @@ final class Plugin {
 	 * Shared frontend stylesheet handle.
 	 */
 	const STYLE_HANDLE = 'omni-widget-pack';
+	const FILEPINO_FONT_HANDLE = 'owp-filepino-hero-font';
 	const FILEPINO_HERO_STYLE_HANDLE = 'owp-filepino-hero';
 	const INTERACTION_HANDLE = 'omni-widget-pack-interactions';
 
@@ -49,10 +50,16 @@ final class Plugin {
 		Widgets\Hero::class,
 		Widgets\ServiceMilestones::class,
 		Widgets\CtaBanner::class,
+		Widgets\PartnersAccreditations::class,
 		Widgets\ServiceCard::class,
+		Widgets\ServiceOverviewCard::class,
+		Widgets\ServiceDirectory::class,
+		Widgets\ServiceWheel::class,
 		Widgets\FeatureCard::class,
 		Widgets\Accordion::class,
 		Widgets\TeamCarousel::class,
+		Widgets\OfficeHours::class,
+		Widgets\ContactDetails::class,
 		Widgets\InfoCard::class,
 		Widgets\LegacyInfoCard::class,
 	);
@@ -83,6 +90,7 @@ final class Plugin {
 	private function __construct() {
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'elementor/widgets/register', array( $this, 'register_widgets' ) );
+		add_action( 'elementor/init', array( $this, 'register_document_filters' ) );
 		add_action( 'elementor/elements/categories_registered', array( $this, 'register_category' ) );
 		add_action( 'elementor/frontend/after_register_styles', array( $this, 'register_styles' ) );
 		add_action( 'elementor/frontend/after_register_scripts', array( $this, 'register_scripts' ) );
@@ -103,6 +111,17 @@ final class Plugin {
 		);
 	}
 
+	public function register_document_filters() {
+		if ( $this->supports_nested_elements() ) {
+			$callback = array( Widgets\FormSection::class, 'upgrade_contact_heading' );
+			add_filter( 'elementor/document/load/data', $callback );
+			// Before Elementor 4.0, frontend rendering uses its own filter.
+			if ( version_compare( ELEMENTOR_VERSION, '4.0.0', '<' ) ) {
+				add_filter( 'elementor/frontend/builder_content_data', $callback );
+			}
+		}
+	}
+
 	/**
 	 * Register every widget in the pack with Elementor.
 	 *
@@ -115,6 +134,8 @@ final class Plugin {
 
 		if ( $this->supports_nested_elements() ) {
 			$widgets_manager->register( new Widgets\SiteContainer() );
+			$widgets_manager->register( new Widgets\HeroContainer() );
+			$widgets_manager->register( new Widgets\FormSection() );
 		}
 
 		foreach ( $this->widgets as $widget_class ) {
@@ -148,15 +169,15 @@ final class Plugin {
 			OWP_VERSION
 		);
 		wp_register_style(
-			'owp-filepino-hero-font',
-			'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap',
+			self::FILEPINO_FONT_HANDLE,
+			'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
 			array(),
 			null
 		);
 		wp_register_style(
 			self::FILEPINO_HERO_STYLE_HANDLE,
 			OWP_URL . 'assets/css/owp-filepino-hero.css',
-			array( self::STYLE_HANDLE, 'owp-filepino-hero-font' ),
+			array( self::STYLE_HANDLE, self::FILEPINO_FONT_HANDLE ),
 			OWP_VERSION
 		);
 		ButtonStyles::add_styles();
@@ -237,13 +258,21 @@ final class Plugin {
 								<td><?php esc_html_e( 'Available', 'omni-widget-pack' ); ?></td>
 							</tr>
 						<?php endforeach; ?>
-						<?php if ( ! isset( $widgets['owp-container'] ) ) : ?>
+						<?php foreach ( array(
+							'owp-container' => __( 'Site Container', 'omni-widget-pack' ),
+							'owp-hero-container' => __( 'Hero Container', 'omni-widget-pack' ),
+						) as $slug => $title ) : ?>
+							<?php
+							if ( isset( $widgets[ $slug ] ) ) {
+								continue;
+							}
+							?>
 							<tr>
-								<th scope="row"><?php esc_html_e( 'Site Container', 'omni-widget-pack' ); ?></th>
-								<td><code>owp-container</code></td>
+								<th scope="row"><?php echo esc_html( $title ); ?></th>
+								<td><code><?php echo esc_html( $slug ); ?></code></td>
 								<td><?php esc_html_e( 'Requires Elementor 3.16+ with Flexbox Containers and Nested Elements enabled.', 'omni-widget-pack' ); ?></td>
 							</tr>
-						<?php endif; ?>
+						<?php endforeach; ?>
 					</tbody>
 				</table>
 			<?php else : ?>

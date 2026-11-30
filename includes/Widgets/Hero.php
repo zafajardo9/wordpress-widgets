@@ -8,15 +8,7 @@ use Omni\WidgetPack\Plugin;
 defined( 'ABSPATH' ) || exit;
 
 final class Hero extends BaseWidget {
-	private function filepino_milestones() {
-		return array(
-			'registration' => __( "Establishment &\nRegistration", 'omni-widget-pack' ),
-			'operations'   => __( 'Operations', 'omni-widget-pack' ),
-			'compliance'   => __( 'Compliance', 'omni-widget-pack' ),
-			'people'       => __( 'People & HR', 'omni-widget-pack' ),
-			'growth'       => __( "Sustainable\nGrowth", 'omni-widget-pack' ),
-		);
-	}
+	use HeroControls;
 
 	public function get_style_depends() {
 		return array( Plugin::FILEPINO_HERO_STYLE_HANDLE );
@@ -73,12 +65,19 @@ final class Hero extends BaseWidget {
 			'title_field' => '{{{ label }}}',
 			'condition' => array( 'layout' => 'standard', 'show_milestones' => 'yes' ),
 		) );
-		foreach ( $this->filepino_milestones() as $icon => $label ) {
+		foreach ( ServiceMilestones::filepino_labels() as $icon => $label ) {
 			$this->field( 'filepino_milestone_' . $icon, str_replace( "\n", ' ', $label ), Controls_Manager::TEXTAREA, $label, array(
 				'condition' => array( 'layout' => 'filepino', 'show_milestones' => 'yes' ),
 			) );
 		}
 		$this->end_controls_section();
+		$this->start_controls_section( 'hero_layout', array(
+			'label' => esc_html__( 'Hero Layout', 'omni-widget-pack' ),
+			'condition' => $filepino['condition'],
+		) );
+		$this->register_hero_image_controls();
+		$this->end_controls_section();
+		$this->register_hero_overlay_controls( $filepino['condition'] );
 		$this->typography_section( array(
 			'heading' => array( esc_html__( 'Headline', 'omni-widget-pack' ), '.owp-hero__copy .owp-widget-heading' ),
 			'body' => array( esc_html__( 'Subhead', 'omni-widget-pack' ), '.owp-hero__description' ),
@@ -122,7 +121,7 @@ final class Hero extends BaseWidget {
 	private function render_filepino( $settings ) {
 		$milestones = array();
 		if ( 'yes' === $settings['show_milestones'] ) {
-			foreach ( $this->filepino_milestones() as $icon => $default_label ) {
+			foreach ( ServiceMilestones::filepino_labels() as $icon => $default_label ) {
 				$label = trim( $settings[ 'filepino_milestone_' . $icon ] ?? $default_label );
 				if ( '' !== $label ) {
 					$milestones[ $icon ] = $label;

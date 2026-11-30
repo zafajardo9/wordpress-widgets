@@ -1,14 +1,36 @@
+/* Give the query container a definite width during Elementor's flex layout. */
+:where(.elementor-widget-owp-hero-container) {
+	width: 100%;
+	min-width: 0;
+}
+
 .owp-filepino-hero-shell {
+	--owp-hero-custom-overlay: initial;
+	--owp-hero-overlay-angle: initial;
+	--owp-hero-mobile-background: initial;
+	--owp-hero-custom-photo: initial;
+	--owp-hero-custom-photo-size: initial;
+	--owp-hero-custom-photo-clip: initial;
 	container: owp-filepino-hero / inline-size;
 }
 
+.owp-hero-overlay-yes > .owp-filepino-hero-shell,
+.owp-hero-overlay-yes > .elementor-widget-container > .owp-filepino-hero-shell {
+	--owp-hero-overlay-tint: color-mix(in srgb, var(--owp-hero-overlay-color, black) var(--owp-hero-overlay-opacity, 35%), transparent);
+	/* Without an angle, the fade is undefined and the solid tint is used. */
+	--owp-hero-overlay-fade: linear-gradient(var(--owp-hero-overlay-angle), var(--owp-hero-overlay-tint), transparent);
+	--owp-hero-custom-overlay: var(--owp-hero-overlay-fade, linear-gradient(var(--owp-hero-overlay-tint), var(--owp-hero-overlay-tint)));
+}
+
 .owp-filepino-hero {
+	--owp-hero-overlay: var(--owp-hero-custom-overlay, linear-gradient(rgb(9 27 44 / 22%), rgb(9 27 44 / 22%)));
+	--owp-hero-background-image: var(--owp-hero-background, url("../images/hero/skyline.png"));
 	display: grid;
 	grid-template-rows: 1fr auto;
 	min-height: clamp(560px, calc(100cqw * 41 / 72), 820px);
-	background: linear-gradient(rgb(9 27 44 / 22%), rgb(9 27 44 / 22%)), url("../images/hero/skyline.png") center / cover no-repeat;
+	background: var(--owp-hero-overlay), var(--owp-hero-background-image) center / cover no-repeat;
 	color: #333;
-	font: 400 1rem/1.25 Poppins, system-ui, sans-serif;
+	font: 400 1rem/1.25 var(--owp-base-font, Poppins, system-ui, sans-serif);
 }
 
 .owp-filepino-hero .owp-hero__copy {
@@ -23,7 +45,7 @@
 .owp-filepino-hero .owp-filepino-hero__heading {
 	max-width: 596px;
 	color: inherit;
-	font: 600 40px/1.25 Poppins, system-ui, sans-serif;
+	font: 600 40px/1.25 var(--owp-heading-font, var(--owp-base-font, Poppins, system-ui, sans-serif));
 }
 
 .owp-filepino-hero__description {
@@ -93,8 +115,94 @@
 	display: none;
 }
 
+.owp-hero-container {
+	position: relative;
+	isolation: isolate;
+	min-height: var(--owp-hero-compact-min-height, var(--owp-hero-min-height, clamp(560px, calc(100cqw * 41 / 72), 820px)));
+	background: var(--owp-hero-overlay),
+		var(--owp-hero-background-image) center / cover no-repeat #99bed5;
+}
+
+.owp-hero-container::before {
+	position: absolute;
+	z-index: -1;
+	inset: auto 0 0;
+	height: 205px;
+	background: linear-gradient(transparent, rgb(5 17 31 / 45%) 45%, rgb(5 17 31 / 85%));
+	pointer-events: none;
+	content: "";
+}
+
+.owp-hero-container__slot {
+	display: grid;
+	min-width: 0;
+	padding-top: var(--owp-hero-copy-top, min(10.2778cqw, 148px));
+}
+
+.owp-hero-container__layout > .owp-hero-container__copy {
+	--width: min(88.8889%, 596px);
+	--margin-inline-start: max(5.5556%, calc((100% - 1280px) / 2));
+}
+
+:where(.owp-hero-container__heading) .elementor-heading-title {
+	color: #333;
+	font: 600 40px/1.25 var(--owp-heading-font, var(--owp-base-font, Poppins, system-ui, sans-serif));
+}
+
+.owp-hero-container__description {
+	width: min(100%, 480px);
+	min-height: 84px;
+	color: #333;
+	font: 400 17px/1.25 var(--owp-base-font, Poppins, system-ui, sans-serif);
+}
+
+.owp-hero-container__description p:last-child {
+	margin-bottom: 0;
+}
+
+.owp-hero-container a.owp-action--primary {
+	--owp-action-bg: var(--owp-button-primary-bg, #ffbf00);
+	--owp-action-fg: var(--owp-button-primary-fg, white);
+	min-height: 48px;
+	padding: 13px 24px;
+	font: 600 15px/22px var(--owp-base-font, Poppins, system-ui, sans-serif);
+}
+
+.owp-hero-container a.owp-action--text {
+	--owp-action-fg: var(--owp-button-text-fg, #244d69);
+	gap: .3em;
+	font: 500 14px/1.25 var(--owp-base-font, Poppins, system-ui, sans-serif);
+}
+
+.owp-hero-container__layout > .owp-hero-container__milestones {
+	margin-block-start: auto;
+	padding: 0 4% 27px;
+}
+
+.owp-hero-container__milestones .owp-milestones {
+	width: min(100%, 1325px);
+	margin-inline: auto;
+}
+
+.owp-hero-container__milestones .owp-milestones__label {
+	max-width: 150px;
+	min-height: 34px;
+	font: 600 13px/17px var(--owp-base-font, Poppins, system-ui, sans-serif);
+	text-shadow: 0 1px 3px rgb(0 38 66 / 80%);
+}
+
+.owp-hero-container__milestones .owp-milestones__marker {
+	box-shadow: none;
+}
+
+.owp-hero-container__milestones .owp-milestones__marker img {
+	width: 28px;
+	height: 28px;
+}
+
 @container owp-filepino-hero (max-width: 1024px) {
 	.owp-filepino-hero {
+		--owp-hero-overlay: var(--owp-hero-custom-overlay, linear-gradient(rgb(255 255 255 / 94.24%), rgb(255 255 255 / 94.24%)));
 		grid-template-rows: auto auto;
 		gap: 44px;
 		min-height: 0;
@@ -103,8 +211,8 @@
 			url("../images/hero/sun-corner.svg") -95px -125px no-repeat,
 			url("../images/hero/sky-sweep.svg") -120px 620px no-repeat,
 			url("../images/hero/gold-edge.svg") 318px 450px no-repeat,
-			linear-gradient(rgb(255 255 255 / 94.24%), rgb(255 255 255 / 94.24%)),
-			url("../images/hero/skyline.png") center / cover no-repeat white;
+			var(--owp-hero-overlay),
+			var(--owp-hero-background-image) center / cover no-repeat white;
 	}
 
 	.owp-filepino-hero .owp-hero__copy {
@@ -185,12 +293,75 @@
 		inset: 1.4881% auto auto 3.8235%;
 		width: 88.2353%;
 		height: 87.5%;
-		background: var(--owp-hero-photo) center / 100% 100% no-repeat;
+		background: var(--owp-hero-custom-photo, var(--owp-hero-photo)) center / var(--owp-hero-custom-photo-size, 100% 100%) no-repeat;
+		clip-path: var(--owp-hero-custom-photo-clip, none);
 		content: "";
+	}
+
+	:is(.owp-hero-hide-framed-photo-yes > .owp-filepino-hero-shell, .owp-hero-hide-framed-photo-yes > .elementor-widget-container > .owp-filepino-hero-shell) > .owp-filepino-hero {
+		grid-template-rows: auto;
+	}
+
+	:is(.owp-hero-hide-framed-photo-yes > .owp-filepino-hero-shell, .owp-hero-hide-framed-photo-yes > .elementor-widget-container > .owp-filepino-hero-shell) > .owp-filepino-hero > .owp-filepino-hero__art {
+		display: none;
+	}
+
+	.owp-filepino-hero.owp-hero-container {
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 32px;
+		min-height: var(--owp-hero-compact-min-height, 0px);
+		padding-bottom: 32px;
+		background-image:
+			url("../images/hero/sun-corner.svg"),
+			url("../images/hero/sky-sweep.svg"),
+			url("../images/hero/gold-edge.svg"),
+			var(--owp-hero-overlay),
+			var(--owp-hero-background-image);
+	}
+
+	.owp-hero-container::before,
+	.owp-hero-container__layout > .owp-hero-container__milestones {
+		display: none;
+	}
+
+	.owp-hero-container__slot {
+		grid-template-columns: minmax(0, 1fr);
+		padding-top: var(--owp-hero-copy-top, 0px);
+	}
+
+	.owp-hero-container__layout > .owp-hero-container__copy {
+		--width: min(100%, 596px);
+		--margin-inline-start: 0;
+	}
+
+	:where(.owp-hero-container__heading) .elementor-heading-title {
+		font-size: 38px;
+	}
+
+	.owp-hero-container__description {
+		min-height: 0;
+		font-size: 16px;
 	}
 }
 
 @container owp-filepino-hero (max-width: 767px) {
+	.owp-filepino-hero {
+		--owp-hero-background-image: var(--owp-hero-mobile-background, var(--owp-hero-background, url("../images/hero/skyline.png")));
+	}
+
+	.owp-filepino-hero.owp-hero-container {
+		gap: 24px;
+	}
+
+	:where(.owp-hero-container__heading) .elementor-heading-title {
+		font-size: 31px;
+	}
+
+	.owp-hero-container__description {
+		font-size: 14px;
+	}
+
 	.owp-filepino-hero .owp-filepino-hero__heading {
 		font-size: 31px;
 		line-height: 39px;

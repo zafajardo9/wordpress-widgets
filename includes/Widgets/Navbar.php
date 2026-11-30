@@ -7,6 +7,17 @@ use Omni\WidgetPack\Plugin;
 defined( 'ABSPATH' ) || exit;
 
 final class Navbar extends BaseWidget {
+	public function __construct( $data = array(), $args = null ) {
+		$legacy_sticky = $data['settings']['sticky'] ?? null;
+		if ( in_array( $legacy_sticky, array( 'yes', 'no' ), true ) ) {
+			// Elementor also uses the unprefixed setting for its Motion Effects.
+			$data['settings']['owp_sticky_navigation'] = $data['settings']['owp_sticky_navigation'] ?? $legacy_sticky;
+			unset( $data['settings']['sticky'] );
+		}
+
+		parent::__construct( $data, $args );
+	}
+
 	public function get_name() {
 		return 'owp-navbar';
 	}
@@ -23,6 +34,10 @@ final class Navbar extends BaseWidget {
 		return array( Plugin::INTERACTION_HANDLE );
 	}
 
+	public function get_style_depends() {
+		return array( Plugin::STYLE_HANDLE, Plugin::FILEPINO_FONT_HANDLE );
+	}
+
 	protected function is_dynamic_content(): bool {
 		return true;
 	}
@@ -33,27 +48,73 @@ final class Navbar extends BaseWidget {
 		$this->field( 'brand', esc_html__( 'Brand Name', 'omni-widget-pack' ), Controls_Manager::TEXT, '', array(
 			'description' => esc_html__( 'Defaults to the WordPress site name.', 'omni-widget-pack' ),
 		) );
+		$menu_options = array( 'auto' => esc_html__( 'Automatic (WordPress menu)', 'omni-widget-pack' ) );
+		foreach ( get_registered_nav_menus() as $location => $label ) {
+			/* translators: %s: WordPress theme menu location. */
+			$menu_options[ 'location:' . $location ] = sprintf( esc_html__( 'Theme Location: %s', 'omni-widget-pack' ), esc_html( $label ) );
+		}
+		foreach ( wp_get_nav_menus() as $menu ) {
+			$menu_options[ 'menu:' . $menu->term_id ] = esc_html( $menu->name );
+		}
+		$menu_options['manual'] = esc_html__( 'Manual Links', 'omni-widget-pack' );
+		$this->field( 'menu_source', esc_html__( 'Menu', 'omni-widget-pack' ), Controls_Manager::SELECT, 'auto', array(
+			'options' => $menu_options,
+			'description' => esc_html__( 'Choose a menu managed in WordPress or follow a theme menu location. Automatic uses the assigned primary menu or the only menu on the site.', 'omni-widget-pack' ),
+		) );
 		$this->link_repeater( 'items', esc_html__( 'Navigation Links', 'omni-widget-pack' ), array(
 			array( 'label' => esc_html__( 'Home', 'omni-widget-pack' ), 'url' => array( 'url' => home_url( '/' ) ) ),
 			array( 'label' => esc_html__( 'Services', 'omni-widget-pack' ), 'url' => array( 'url' => '#services' ) ),
 			array( 'label' => esc_html__( 'About', 'omni-widget-pack' ), 'url' => array( 'url' => '#about' ) ),
+		), false, array( 'condition' => array( 'menu_source' => 'manual' ) ) );
+		$this->field( 'desktop_submenu', esc_html__( 'Desktop Submenu', 'omni-widget-pack' ), Controls_Manager::SELECT, 'mega', array(
+			'options' => array(
+				'mega' => esc_html__( 'Centered Mega Menu', 'omni-widget-pack' ),
+				'compact' => esc_html__( 'Compact Dropdown', 'omni-widget-pack' ),
+			),
+			'condition' => array( 'menu_source!' => 'manual' ),
+			'description' => esc_html__( 'Nest links under a parent item in your WordPress menu to show its submenu. Phones use the navigation drawer.', 'omni-widget-pack' ),
 		) );
 		$this->field( 'action_text', esc_html__( 'Action Label', 'omni-widget-pack' ), Controls_Manager::TEXT, esc_html__( 'Talk to Us', 'omni-widget-pack' ) );
 		$this->field( 'action_url', esc_html__( 'Action Link', 'omni-widget-pack' ), Controls_Manager::URL, array( 'url' => '#contact' ) );
-		$this->field( 'sticky', esc_html__( 'Sticky Navigation', 'omni-widget-pack' ), Controls_Manager::SWITCHER, '', array( 'prefix_class' => 'owp-navbar-sticky-' ) );
+		$this->field( 'owp_sticky_navigation', esc_html__( 'Sticky Navigation', 'omni-widget-pack' ), Controls_Manager::SELECT, 'yes', array(
+			'options' => array(
+				'yes' => esc_html__( 'Yes', 'omni-widget-pack' ),
+				'no' => esc_html__( 'No', 'omni-widget-pack' ),
+			),
+			'description' => esc_html__( 'Pin this widget to the top on the published page, including when it is inside an Elementor header container.', 'omni-widget-pack' ),
+		) );
 		$this->field( 'scroll_appearance', esc_html__( 'Scroll Appearance', 'omni-widget-pack' ), Controls_Manager::SELECT, 'background', array(
 			'options' => array(
-				'background' => esc_html__( 'Frosted Background', 'omni-widget-pack' ),
-				'floating' => esc_html__( 'Floating Bar', 'omni-widget-pack' ),
+				'background' => esc_html__( 'Normal', 'omni-widget-pack' ),
+				'floating' => esc_html__( 'Floating', 'omni-widget-pack' ),
 			),
-			'condition' => array( 'sticky' => 'yes' ),
+			'description' => esc_html__( 'Normal adds a solid background on scroll. Floating shows the logo and a round menu button on a transparent bar.', 'omni-widget-pack' ),
+			'condition' => array( 'owp_sticky_navigation!' => 'no' ),
+		) );
+		$this->end_controls_section();
+
+		$this->start_controls_section( 'top_style', array(
+			'label' => esc_html__( 'Top Navbar', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+			'condition' => array( 'owp_sticky_navigation!' => 'no' ),
+		) );
+		$this->add_control( 'top_background', array(
+			'label' => esc_html__( 'Background Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'description' => esc_html__( 'Leave empty for a transparent navigation bar at the top of the page.', 'omni-widget-pack' ),
+			'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-navbar-top-background: {{VALUE}};' ),
+		) );
+		$this->add_control( 'top_text', array(
+			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-navbar-top-text: {{VALUE}};' ),
 		) );
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'scroll_style', array(
 			'label' => esc_html__( 'Scrolled Navbar', 'omni-widget-pack' ),
 			'tab' => Controls_Manager::TAB_STYLE,
-			'condition' => array( 'sticky' => 'yes' ),
+			'condition' => array( 'owp_sticky_navigation!' => 'no' ),
 		) );
 		foreach ( array(
 			'background' => esc_html__( 'Background Color', 'omni-widget-pack' ),
@@ -62,6 +123,7 @@ final class Navbar extends BaseWidget {
 			$this->add_control( 'scroll_' . $property, array(
 				'label' => $label,
 				'type' => Controls_Manager::COLOR,
+				'condition' => 'background' === $property ? array( 'scroll_appearance' => 'background' ) : array(),
 				'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-navbar-scroll-' . $property . ': {{VALUE}};' ),
 			) );
 		}
@@ -69,7 +131,7 @@ final class Navbar extends BaseWidget {
 
 		$this->typography_section( array(
 			'brand' => array( esc_html__( 'Brand Name', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__brand' ),
-			'nav' => array( esc_html__( 'Navigation', 'omni-widget-pack' ), '.owp-navbar :is(.owp-nav-link, .owp-navbar__open, .owp-navbar__close)' ),
+			'nav' => array( esc_html__( 'Navigation', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__nav-text' ),
 			'action' => array( esc_html__( 'Action', 'omni-widget-pack' ), '.owp-navbar .owp-action' ),
 		) );
 	}
@@ -101,19 +163,92 @@ final class Navbar extends BaseWidget {
 		return $parameters;
 	}
 
-	private function render_links( $settings ) {
+	private function resolve_menu( $source ) {
+		if ( 0 === strpos( $source, 'menu:' ) ) {
+			return absint( substr( $source, 5 ) );
+		}
+		$locations = array_intersect_key( get_nav_menu_locations(), get_registered_nav_menus() );
+		if ( 0 === strpos( $source, 'location:' ) ) {
+			return $locations[ substr( $source, 9 ) ] ?? 0;
+		}
+		foreach ( array( 'primary', 'primary-menu', 'main', 'main-menu', 'header', 'header-menu', 'menu-1' ) as $location ) {
+			if ( ! empty( $locations[ $location ] ) && wp_get_nav_menu_object( $locations[ $location ] ) ) {
+				return $locations[ $location ];
+			}
+		}
+		$menus = wp_get_nav_menus();
+		return 1 === count( $menus ) ? reset( $menus )->term_id : 0;
+	}
+
+	private function wordpress_menu( $menu, $menu_id ) {
+		if ( ! $menu || ! wp_get_nav_menu_object( $menu ) ) {
+			return '';
+		}
+
+		$link_attributes = function ( $attributes, $item, $args ) use ( $menu_id ) {
+			if ( $args->menu_id === $menu_id ) {
+				$attributes['class'] = trim( ( $attributes['class'] ?? '' ) . ' owp-nav-link owp-navbar__nav-text' );
+				if ( empty( $attributes['aria-current'] ) && $this->is_current_link( $item->url ) ) {
+					$attributes['aria-current'] = 'page';
+				}
+			}
+			return $attributes;
+		};
+		$item_id = static function ( $id, $item, $args ) use ( $menu_id ) {
+			return $id && $args->menu_id === $menu_id ? $menu_id . '-' . $id : $id;
+		};
+		$submenu_button = static function ( $html, $item, $depth, $args ) use ( $menu_id ) {
+			if ( $args->menu_id !== $menu_id || ! in_array( 'menu-item-has-children', $item->classes, true ) ) {
+				return $html;
+			}
+			/* translators: %s: parent navigation link label. */
+			$label = sprintf( __( 'Toggle submenu for %s', 'omni-widget-pack' ), wp_strip_all_tags( $item->title ) );
+			return $html . sprintf( '<button class="owp-navbar__submenu-toggle" type="button" aria-label="%s" aria-expanded="false" hidden></button>', esc_attr( $label ) );
+		};
+
+		add_filter( 'nav_menu_link_attributes', $link_attributes, 10, 3 );
+		add_filter( 'nav_menu_item_id', $item_id, 10, 3 );
+		add_filter( 'walker_nav_menu_start_el', $submenu_button, 10, 4 );
+		try {
+			return (string) wp_nav_menu( array(
+				'menu' => $menu,
+				'menu_id' => $menu_id,
+				'menu_class' => 'owp-nav-links owp-navbar__wordpress-menu',
+				'container' => false,
+				'fallback_cb' => false,
+				'echo' => false,
+			) );
+		} finally {
+			remove_filter( 'nav_menu_link_attributes', $link_attributes, 10 );
+			remove_filter( 'nav_menu_item_id', $item_id, 10 );
+			remove_filter( 'walker_nav_menu_start_el', $submenu_button, 10 );
+		}
+	}
+
+	private function render_manual_links() {
+		$items = $this->get_parsed_dynamic_settings( 'items' ) ?? array();
 		?>
 		<ul class="owp-nav-links">
-			<?php foreach ( $settings['items'] ?? array() as $item ) :
+			<?php foreach ( $items as $item ) :
 				$link = $item['url'] ?? array();
 				if ( empty( $item['label'] ) || ! esc_url( $link['url'] ?? '' ) ) {
 					continue;
 				}
 				?>
-				<li><?php $this->link( $item['label'], $link, 'owp-nav-link', false, array(), $this->is_current_link( $link['url'] ) ); ?></li>
+				<li><?php $this->link( $item['label'], $link, 'owp-nav-link owp-navbar__nav-text', false, array(), $this->is_current_link( $link['url'] ) ); ?></li>
 			<?php endforeach; ?>
 		</ul>
-		<?php $this->link( $settings['action_text'], $settings['action_url'], 'owp-action owp-action--primary' );
+		<?php
+	}
+
+	private function render_links( $settings, $source, $menu, $menu_id ) {
+		$markup = $this->wordpress_menu( $menu, $menu_id );
+		if ( '' !== $markup ) {
+			echo $markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered by wp_nav_menu().
+		} elseif ( 'manual' === $source || ( 'auto' === $source && ! $menu ) ) {
+			$this->render_manual_links();
+		}
+		$this->link( $settings['action_text'], $settings['action_url'], 'owp-action owp-action--primary', false, array(), $this->is_current_link( $settings['action_url']['url'] ?? '' ) );
 	}
 
 	protected function render() {
@@ -121,24 +256,42 @@ final class Navbar extends BaseWidget {
 		$brand = $settings['brand'] ?: get_bloginfo( 'name' );
 		$dialog_id = 'owp-menu-' . wp_generate_uuid4();
 		$menu_label = esc_attr__( 'Main menu', 'omni-widget-pack' );
+		$source = $settings['menu_source'] ?? 'auto';
+		$menu = 'manual' === $source ? 0 : $this->resolve_menu( $source );
+		$classes = 'owp-navbar owp-widget';
+		if ( $menu && 'mega' === ( $settings['desktop_submenu'] ?? 'mega' ) ) {
+			$classes .= ' owp-navbar--mega';
+		}
+		if ( 'floating' === ( $settings['scroll_appearance'] ?? '' ) ) {
+			$classes .= ' owp-navbar--floating';
+		}
+		$sticky = 'no' !== ( $settings['owp_sticky_navigation'] ?? 'yes' );
+		$slot_classes = 'owp-navbar__slot';
+		if ( $sticky ) {
+			$slot_classes .= ' owp-navbar__slot--sticky owp-navbar-sticky-yes';
+		}
 		?>
-		<header class="owp-navbar owp-widget<?php echo 'floating' === ( $settings['scroll_appearance'] ?? '' ) ? ' owp-navbar--floating' : ''; ?>">
-			<a class="owp-navbar__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( $brand ); ?>">
-				<?php if ( ! empty( $settings['logo']['id'] ) || ! empty( $settings['logo']['url'] ) ) :
-					$this->image( $settings['logo'], 'medium' );
-				else :
-					echo esc_html( $brand );
-				endif; ?>
-			</a>
-			<nav class="owp-navbar__desktop" aria-label="<?php echo $menu_label; ?>"><?php $this->render_links( $settings ); ?></nav>
-			<button class="owp-navbar__open" type="button" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $dialog_id ); ?>" aria-expanded="false" hidden>
-				<?php esc_html_e( 'Menu', 'omni-widget-pack' ); ?>
-			</button>
-			<dialog class="owp-navbar__drawer" id="<?php echo esc_attr( $dialog_id ); ?>" aria-label="<?php echo $menu_label; ?>">
-				<form method="dialog"><button class="owp-navbar__close" type="submit"><?php esc_html_e( 'Close menu', 'omni-widget-pack' ); ?></button></form>
-				<nav aria-label="<?php echo $menu_label; ?>"><?php $this->render_links( $settings ); ?></nav>
-			</dialog>
-		</header>
+		<div class="<?php echo esc_attr( $slot_classes ); ?>">
+			<div class="owp-navbar__frame">
+				<header class="<?php echo esc_attr( $classes ); ?>">
+					<a class="owp-navbar__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( $brand ); ?>">
+						<?php if ( ! empty( $settings['logo']['id'] ) || ! empty( $settings['logo']['url'] ) ) :
+							$this->image( $settings['logo'], 'medium' );
+						else :
+							echo esc_html( $brand );
+						endif; ?>
+					</a>
+					<nav class="owp-navbar__desktop" aria-label="<?php echo $menu_label; ?>"><?php $this->render_links( $settings, $source, $menu, $dialog_id . '-desktop' ); ?></nav>
+					<button class="owp-navbar__open" type="button" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $dialog_id ); ?>" aria-expanded="false" aria-label="<?php echo esc_attr__( 'Open menu', 'omni-widget-pack' ); ?>" hidden>
+						<span class="owp-navbar__burger" aria-hidden="true"></span>
+					</button>
+					<dialog class="owp-navbar__drawer" id="<?php echo esc_attr( $dialog_id ); ?>" aria-label="<?php echo $menu_label; ?>">
+						<form class="owp-navbar__drawer-bar" method="dialog"><button class="owp-navbar__close" type="submit" aria-label="<?php esc_attr_e( 'Close menu', 'omni-widget-pack' ); ?>"><span class="owp-navbar__close-icon" aria-hidden="true"></span></button></form>
+						<nav aria-label="<?php echo $menu_label; ?>"><?php $this->render_links( $settings, $source, $menu, $dialog_id . '-mobile' ); ?></nav>
+					</dialog>
+				</header>
+			</div>
+		</div>
 		<?php
 	}
 }

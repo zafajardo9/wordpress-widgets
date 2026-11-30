@@ -33,6 +33,18 @@ final class CtaBanner extends BaseWidget {
 		$this->field( 'action_url', esc_html__( 'Action Link', 'omni-widget-pack' ), Controls_Manager::URL, array( 'url' => '#contact' ) );
 		$this->field( 'supporting_note', esc_html__( 'Note Below Button', 'omni-widget-pack' ), Controls_Manager::WYSIWYG, esc_html__( 'Let’s find the right support for your business.', 'omni-widget-pack' ) );
 		$this->end_controls_section();
+
+		$this->start_controls_section( 'content_panel_style', array(
+			'label' => esc_html__( 'Content Panel', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+		) );
+		$this->add_control( 'panel_background_color', array(
+			'label' => esc_html__( 'Background Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( '{{WRAPPER}} .owp-cta-banner__copy' => '--owp-cta-panel-background: {{VALUE}};' ),
+		) );
+		$this->end_controls_section();
+
 		$this->typography_section( array(
 			'heading' => array( esc_html__( 'Heading', 'omni-widget-pack' ), '.owp-cta-banner .owp-widget-heading' ),
 			'body' => array( esc_html__( 'Description', 'omni-widget-pack' ), '.owp-cta-banner__description' ),
@@ -68,25 +80,27 @@ final class CtaBanner extends BaseWidget {
 		$settings = $this->get_settings_for_display();
 		$has_photo = ! empty( $settings['photo']['id'] ) || esc_url( $settings['photo']['url'] ?? '' );
 		?>
-		<section class="owp-cta-banner owp-widget<?php echo $has_photo ? ' owp-cta-banner--split' : ''; ?>">
-			<?php if ( $has_photo ) : ?>
-				<div class="owp-cta-banner__photo"><?php $this->image( $settings['photo'], 'large' ); ?></div>
-			<?php endif; ?>
-			<div class="owp-cta-banner__copy">
-				<?php if ( $settings['badge'] ) : ?>
-					<span class="owp-cta-banner__eyebrow<?php echo 'red' === $settings['badge_color'] ? ' owp-cta-banner__eyebrow--red' : ''; ?>"><?php echo $this->inline_text( $settings['badge'] ); ?></span>
+		<div class="owp-cta-banner-shell">
+			<section class="owp-cta-banner owp-widget<?php echo $has_photo ? ' owp-cta-banner--split' : ''; ?>">
+				<?php if ( $has_photo ) : ?>
+					<div class="owp-cta-banner__photo"><?php $this->image( $settings['photo'], 'large' ); ?></div>
 				<?php endif; ?>
-				<?php if ( $settings['heading'] || $settings['highlight'] ) : ?>
-					<h2 class="owp-widget-heading">
-						<?php echo $this->inline_text( $settings['heading'] ); ?>
-						<?php if ( $settings['highlight'] ) : ?><span class="owp-cta-banner__highlight"><?php echo $this->inline_text( $settings['highlight'] ); ?></span><?php endif; ?>
-					</h2>
-				<?php endif; ?>
-				<?php if ( $settings['description'] ) : ?><div class="owp-cta-banner__description"><?php echo wp_kses_post( wpautop( $settings['description'] ) ); ?></div><?php endif; ?>
-				<?php $this->link( $settings['action_text'], $settings['action_url'], 'owp-action owp-action--primary' ); ?>
-				<?php if ( ! empty( $settings['supporting_note'] ) ) : ?><div class="owp-cta-banner__note"><?php echo wp_kses_post( wpautop( $settings['supporting_note'] ) ); ?></div><?php endif; ?>
-			</div>
-		</section>
+				<div class="owp-cta-banner__copy">
+					<?php if ( $settings['badge'] ) : ?>
+						<span class="owp-cta-banner__eyebrow<?php echo 'red' === $settings['badge_color'] ? ' owp-cta-banner__eyebrow--red' : ''; ?>"><?php echo $this->inline_text( $settings['badge'] ); ?></span>
+					<?php endif; ?>
+					<?php if ( $settings['heading'] || $settings['highlight'] ) : ?>
+						<h2 class="owp-widget-heading">
+							<?php echo $this->inline_text( $settings['heading'] ); ?>
+							<?php if ( $settings['highlight'] ) : ?><span class="owp-cta-banner__highlight"><?php echo $this->inline_text( $settings['highlight'] ); ?></span><?php endif; ?>
+						</h2>
+					<?php endif; ?>
+					<?php if ( $settings['description'] ) : ?><div class="owp-cta-banner__description"><?php echo wp_kses_post( wpautop( $settings['description'] ) ); ?></div><?php endif; ?>
+					<?php $this->link( $settings['action_text'], $settings['action_url'], 'owp-action owp-action--primary' ); ?>
+					<?php if ( ! empty( $settings['supporting_note'] ) ) : ?><div class="owp-cta-banner__note"><?php echo wp_kses_post( wpautop( $settings['supporting_note'] ) ); ?></div><?php endif; ?>
+				</div>
+			</section>
+		</div>
 		<?php
 	}
 }

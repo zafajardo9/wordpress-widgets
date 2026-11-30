@@ -8,6 +8,16 @@ use Elementor\Repeater;
 defined( 'ABSPATH' ) || exit;
 
 final class ServiceMilestones extends BaseWidget {
+	public static function filepino_labels() {
+		return array(
+			'registration' => __( "Establishment &\nRegistration", 'omni-widget-pack' ),
+			'operations'   => __( 'Operations', 'omni-widget-pack' ),
+			'compliance'   => __( 'Compliance', 'omni-widget-pack' ),
+			'people'       => __( 'People & HR', 'omni-widget-pack' ),
+			'growth'       => __( "Sustainable\nGrowth", 'omni-widget-pack' ),
+		);
+	}
+
 	public function get_name() {
 		return 'owp-service-milestones';
 	}
@@ -25,12 +35,22 @@ final class ServiceMilestones extends BaseWidget {
 		$item = new Repeater();
 		$item->add_control( 'label', array(
 			'label' => esc_html__( 'Label', 'omni-widget-pack' ),
-			'type' => Controls_Manager::TEXT,
+			'type' => Controls_Manager::TEXTAREA,
 			'label_block' => true,
+		) );
+		$item->add_control( 'filepino_icon', array(
+			'label' => esc_html__( 'FilePino Icon', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SELECT,
+			'default' => '',
+			'options' => array( '' => esc_html__( 'None', 'omni-widget-pack' ) )
+				+ array_map( static function ( $label ) {
+					return str_replace( "\n", ' ', $label );
+				}, self::filepino_labels() ),
 		) );
 		$item->add_control( 'icon', array(
 			'label' => esc_html__( 'Icon', 'omni-widget-pack' ),
 			'type' => Controls_Manager::ICONS,
+			'condition' => array( 'filepino_icon' => '' ),
 		) );
 
 		$defaults = array();
@@ -97,14 +117,20 @@ final class ServiceMilestones extends BaseWidget {
 			return;
 		}
 		$labels_above = 'above' === $this->get_settings_for_display( 'label_position' );
+		$filepino_icons = self::filepino_labels();
 		?>
 		<ol class="owp-milestones owp-widget<?php echo $labels_above ? ' owp-milestones--labels-above' : ''; ?>" aria-label="<?php esc_attr_e( 'Service milestones', 'omni-widget-pack' ); ?>">
 			<?php foreach ( $items as $item ) : ?>
+				<?php $filepino_icon = $item['filepino_icon'] ?? ''; ?>
 				<li class="owp-milestones__item">
 					<span class="owp-milestones__marker" aria-hidden="true">
-						<?php Icons_Manager::render_icon( $item['icon'] ?? array(), array( 'aria-hidden' => 'true' ) ); ?>
+						<?php if ( isset( $filepino_icons[ $filepino_icon ] ) ) : ?>
+							<img src="<?php echo esc_url( OWP_URL . 'assets/images/hero/' . $filepino_icon . '.svg' ); ?>" alt="" width="28" height="28">
+						<?php else : ?>
+							<?php Icons_Manager::render_icon( $item['icon'] ?? array(), array( 'aria-hidden' => 'true' ) ); ?>
+						<?php endif; ?>
 					</span>
-					<span class="owp-milestones__label"><?php echo esc_html( $item['label'] ?? '' ); ?></span>
+					<span class="owp-milestones__label"><?php echo nl2br( esc_html( $item['label'] ?? '' ) ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ol>

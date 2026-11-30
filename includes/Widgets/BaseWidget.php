@@ -80,7 +80,7 @@ abstract class BaseWidget extends Widget_Base {
 		$this->end_controls_section();
 	}
 
-	protected function link_repeater( $id, $label, $defaults, $with_icon = false ) {
+	protected function link_repeater( $id, $label, $defaults, $with_icon = false, $args = array() ) {
 		$row = new Repeater();
 		$row->add_control( 'label', array(
 			'label' => esc_html__( 'Label', 'omni-widget-pack' ),
@@ -98,7 +98,7 @@ abstract class BaseWidget extends Widget_Base {
 				'type' => Controls_Manager::ICONS,
 			) );
 		}
-		$this->add_control( $id, array(
+		$this->add_control( $id, $args + array(
 			'label' => $label,
 			'type' => Controls_Manager::REPEATER,
 			'fields' => $row->get_controls(),

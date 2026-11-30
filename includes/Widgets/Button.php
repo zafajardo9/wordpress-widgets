@@ -64,6 +64,14 @@ final class Button extends BaseWidget {
 			'size_units' => array( 'px', 'rem', '%' ),
 			'selectors' => array( '{{WRAPPER}} .owp-action' => 'border-radius: {{SIZE}}{{UNIT}};' ),
 		) );
+		$this->add_responsive_control( 'button_padding', array(
+			'label' => esc_html__( 'Padding', 'omni-widget-pack' ),
+			'type' => Controls_Manager::DIMENSIONS,
+			'size_units' => array( 'px', 'em', 'rem', '%' ),
+			'selectors' => array(
+				'{{WRAPPER}} a.owp-button' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+			),
+		) );
 		$this->add_responsive_control( 'icon_gap', array(
 			'label' => esc_html__( 'Icon Spacing', 'omni-widget-pack' ),
 			'type' => Controls_Manager::SLIDER,

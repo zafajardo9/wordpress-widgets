@@ -26,7 +26,7 @@ typography.
 - WordPress 6.2+
 - PHP 7.4+
 - Elementor **3.5+** for standalone widgets
-- Elementor **3.16+** with Flexbox Containers and Nested Elements enabled for Site Container
+- Elementor **3.16+** with Flexbox Containers and Nested Elements enabled for Site Container, Hero Container, and Form Section
 
 ## Installation
 
@@ -34,7 +34,39 @@ typography.
 2. Activate **Elementor**.
 3. Activate **Omni Widget Pack for Elementor**.
 
-For distribution, zip the repository root (it already contains the plugin headers).
+For distribution, run `python3 build.py` to produce an upload-ready ZIP (see
+[Building a distributable ZIP](#building-a-distributable-zip)).
+
+## Building a distributable ZIP
+
+`build.py` turns this repository into a WordPress-ready ZIP using only the Python
+standard library.
+
+```bash
+python3 build.py
+```
+
+Output: `dist/omni-widget-pack-<version>.zip` — the version comes from the main plugin
+header, and the archive contains a single top-level `omni-widget-pack/` folder, which is
+exactly what **Plugins → Add New → Upload Plugin** expects.
+
+| Option | Description |
+| --- | --- |
+| `-o DIR`, `--output-dir DIR` | Write the archive elsewhere (relative paths resolve from the plugin root). |
+| `--no-lint` | Skip the PHP syntax check. |
+| `-q`, `--quiet` | Print only errors. |
+
+What the script does before writing the archive:
+
+1. Reads `Plugin Name`, `Version`, and `Text Domain` from the main plugin file.
+2. Fails if `includes/`, `assets/`, or `readme.txt` is missing.
+3. Lints every PHP file with `php -n -l` when the PHP CLI is available.
+4. Skips development-only content (`.git`, `.playwright-mcp`, `node_modules`, `vendor`,
+   `dist`, `concepts_brief.md`, the build script itself, archives, and logs).
+5. Re-opens the finished ZIP to confirm it is readable, contains the main plugin file,
+   and has the expected entry count.
+
+Requires Python 3.8+. `dist/` is generated output and is ignored by Git.
 
 ## Previewing the widgets
 
@@ -47,17 +79,29 @@ are available in Elementor and open the same demo.
 | Widget | Slug | Description |
 | --- | --- | --- |
 | Site Container | `owp-container` | Nested layout shell with responsive gutters and shared typography. |
+| Form Section | `owp-form-section` | Nested contact section with a built-in FilePino background and an editable form area. |
 | Button | `owp-button` | Primary, Secondary, Accent, Ghost, Text Link, Custom, and Icon Only variants. |
-| Navigation Bar | `owp-navbar` | Brand, navigation, action, and responsive menu drawer. |
+| Navigation Bar | `owp-navbar` | WordPress menus, dropdowns, brand, action, and responsive drawer. |
 | Universal Footer | `owp-footer` | Four columns, contact details, social links, and an automatic copyright year. |
 | Hero Section | `owp-hero` | Standard hero and a responsive FilePino Homepage layout with editable copy. |
+| Hero Container | `owp-hero-container` | FilePino Homepage hero with drag-and-drop Elementor content. |
 | Service Milestones | `owp-service-milestones` | Glowing connector, white-bordered markers, and editable labels and icons. |
 | CTA Banner | `owp-cta-banner` | Cover photo, badge, highlighted heading, and action. |
+| Partners and Accreditations | `owp-partners-accreditations` | Editable partner logos and registration seals that wrap to fit the available width. |
 | Service Card | `owp-service-card` | Thumbnail, title, tag, description, and action. |
+| Service Overview Card | `owp-service-overview-card` | FilePino service summary with a thumbnail and consultation button. |
+| Service Wheel | `owp-service-wheel` | Interactive puzzle wheel with individual rich-text service panels. |
 | Feature Card | `owp-feature-card` | Icon, title, and description with a bottom divider. |
 | Accordion / FAQ | `owp-accordion` | Single or multiple expansion and optional FAQ JSON-LD. |
 | Our Team Carousel | `owp-team-carousel` | Selectable team cards with a featured portrait and rich-text profile. |
+| Office Hours | `owp-office-hours` | Response commitment with editable hours and time zone. |
+| Contact Details | `owp-contact-details` | Editable contact rows with icons, email, phone, and office address. |
 | Info Card | `owp-info-card` | Icon, title, description, and optional link. |
+
+In **Partners and Accreditations**, use **Content → Partner logos** to add and reorder logos.
+Under **Logo Layout**, set separate row counts for desktop, tablet, and mobile, or use
+`0` to wrap automatically. Layouts follow the widget container’s width, and logos
+can wrap onto extra rows when they need more space.
 
 ## Shared button styles
 
@@ -67,13 +111,119 @@ variant under the Button widget's **Content** tab. **Style → Button** override
 colors and radius for the selected widget. The Custom variant starts with
 Primary's colors and supports its own overrides.
 
-## Using the FilePino Homepage hero
+## Changing the CTA Banner panel background
 
-In Elementor, select **Hero Section → Content → Layout → FilePino Homepage** and
-place the widget in a full-width container. The desktop layout shows both
-actions and the service milestones. Tablet and mobile show the badge, tagline,
-and team photo alongside the primary action. The layout responds to the
-widget's available width.
+In Elementor, select **CTA Banner → Style → Content Panel → Background Color**.
+The color applies to the panel that contains the text and button, including
+the stacked layout on smaller screens. Clear the color to restore the preset.
+
+## Using the WordPress menu in Navigation Bar
+
+In Elementor, select **Navigation Bar → Content → Menu**. Choose an existing
+WordPress menu by name, or choose a theme location so the widget follows its
+assigned menu. **Automatic** uses an assigned primary or header location, or
+the only WordPress menu when no primary location is assigned. Select **Manual
+Links** to edit links independently in Elementor.
+
+Edit the menu in **Appearance → Menus** to update its hierarchy, labels, and
+links across desktop and mobile. The separate action link is set on the widget.
+Use **Style → Typography → Navigation** to set the type for menu links and
+mobile menu labels. Brand and action typography have separate controls.
+
+For a mega menu, nest links under their top-level item in **Appearance → Menus**.
+For example, nest **Our Story** under **About Us** and **Business Formation**
+under **Services**. In the widget, **Content → Desktop Submenu** defaults to
+**Centered Mega Menu** and also offers **Compact Dropdown**. The mobile drawer
+uses the same menu hierarchy with tap-to-expand controls.
+
+In your Elementor header, set **Navigation Bar → Content → Sticky Navigation**
+to **Yes** (the default). The widget pins itself within the width you set in
+Elementor. Both variants start transparent unless you set **Style → Top Navbar**.
+Under **Scroll Appearance**, choose **Normal** for a white bar with the usual
+responsive navigation, or **Floating** for a transparent bar with the logo and a
+round menu button. You can override Normal's white background under **Style →
+Scrolled Navbar**. Scroll on the frontend or while editing a page that uses the
+header template. While editing the header template itself, use Elementor's
+preview mode to see the scroll effects. A transparent navbar shows whatever is
+behind it, so a hero that begins below the header leaves the page background
+visible through the navbar.
+
+Desktop submenus open on hover or with the arrow control. In the menu drawer,
+tap the arrow beside a parent link to expand its submenu.
+
+## Using Hero Container
+
+1. In **Omni Widget Pack**, drag **Hero Container** into the **Section Content**
+   of a Site Container or into a regular Elementor container.
+2. In **Structure** (**Navigator** in older Elementor versions), expand
+   **Hero Content → Hero Copy** to edit the Heading and
+   Text Editor. Use **Hero Copy** layout and spacing controls to move the text
+   or change its width.
+3. Drag an Omni **Button** into **Hero Actions** to add another action. Edit,
+   move, or remove the two starter buttons as you would any Elementor widget.
+4. Select **Hero Container → Content → Hero Layout** to set desktop and mobile
+   backgrounds, minimum height, or top spacing. The mobile background uses the
+   desktop image when left empty. Turn on **Hide Framed Photo** to remove the
+   photo below the text on tablet and mobile, or use **Framed Photo Image** to
+   replace it. Edit the labels and icons in the **Service Milestones** widget.
+
+The layout responds to the space inside its parent. For an edge-to-edge skyline
+inside Site Container, set **Content Max Width** to **Full Width**, **Horizontal
+Gutters** to **Custom** with a value of **0**, and **Vertical Padding** to **None**.
+The **FilePino Homepage** layout of the original **Hero Section** widget also
+has these image controls under **Content → Hero Layout**.
+
+## Using Service Overview Card
+
+Drag **Service Overview Card** from **Omni Widget Pack** into your Elementor
+container. It starts with the Business Formation example. Edit the title,
+subtitle, description, thumbnail, and button link under **Content**. The
+thumbnail moves beside the title in narrower containers, and the button moves
+below the description.
+
+## Using Service Directory
+
+Drag **Service Directory** from **Omni Widget Pack** into your Elementor
+container. Under **Content**, edit the section heading and introduction or
+reorder the five service cards. Each card has its own copy, photo, and button
+settings. Set the **Talk to Us** links to your contact section or page.
+
+## Using Service Wheel
+
+In Elementor, drag **Service Wheel** from **Omni Widget Pack** into a container.
+Use **Content → Wheel Center Logo** to select an image or SVG. In
+**Content → Services**, add, remove, or reorder pieces and set the label, icon,
+label typography, and colors for each piece. Open **Service Details** to format
+its headings, body copy, lists, and links. Each service also has an optional
+button. Use **Style → Typography → Piece Labels** to set typography for the
+whole wheel.
+
+The widget starts with eight FilePino stages. The SVG puzzle adjusts as you
+change the number or order of services.
+
+- **Side panel (default).** The first service is selected on load. Hover over
+  a piece to preview its details. Click, tap, or use the arrow keys to select
+  a service. Press `Home` or `End` to jump to the first or last service. The
+  panel appears below the wheel on narrow layouts.
+- **Wheel only.** Set **Content → Details Display → Wheel only** to show a
+  centered diagram with the logo, icons, and service labels. Hover over a
+  piece to lift and highlight it.
+
+## Using the Navigation Bar
+
+- **Sticky by default.** The bar stays at the top of the screen while the page scrolls.
+  It is transparent at the top of the page and becomes a white surface with a subtle
+  bottom shadow after a few pixels of scrolling.
+- **Transparent state.** In Elementor, open **Style → Top Navbar** to set the background
+  and text colors for the top state. Leave **Background Color** empty to keep the bar
+  transparent. For the transparent look to reveal your hero, place the widget in a
+  full-width header that overlaps the hero (for example, an absolutely positioned
+  Elementor container); otherwise the bar reveals the page background.
+- **Scrolled state.** **Style → Scrolled Navbar** controls the background and text colors
+  used once the page scrolls.
+- **Mobile.** At container widths up to 1024 px the desktop links collapse into a
+  hamburger on the right. The bar floats with an inset margin and rounded corners, and
+  the hamburger opens a right-side drawer.
 
 ## Using Site Container
 
@@ -83,32 +233,48 @@ widget's available width.
 3. Use **Layout** to set maximum width and spacing. Standard gutters are 80 px on
    desktop, 40 px on tablet, and 20 px on mobile. The default content maximum is
    1280 px, which leaves 80 px on each side at 1440 px.
-4. In **Style → Appearance**, set Base Typography and Heading Font Family. Omni
-   widgets inherit these settings by default. Use each widget’s own typography
-   controls to override specific elements.
+4. In **Style → Appearance**, set the **Base Typography** family to apply it
+   across text inside the container, including widgets with their own font
+   settings. Use **Heading Font Family** to set a separate family for headings.
+   Sections need to be inside the Site Container to use its font settings.
 
 On an existing Duran installation, activate **Omni Widget Pack for Elementor** after
 installing it. Pages saved with the `duran-info-card` widget continue to render with
 their saved content.
 
+## Using Form Section
+
+1. Drop **Form Section** into a full-width Elementor parent. Its background
+   includes the pale blue surface and both FilePino corner shapes.
+2. Under **Content → Layout → Content Max Width**, keep **1280 px** or select
+   another width.
+3. In **Structure → Section Content → Form Content**, drop your Elementor Form
+   or a Shortcode widget for your WordPress form under the starter heading.
+4. Edit the heading, introduction, Office Hours, and Contact Details inside
+   **Contact Information**. The two columns stack as the available width shrinks.
+
 ## Project structure
 
 ```text
+build.py                       Validates the plugin and packages dist/<slug>-<version>.zip
 omni-widget-pack.php           Plugin header, constants, namespace autoloader
 includes/
   Plugin.php                   Bootstrap, Elementor hooks, widget registry, requirements notice
   Widgets/
     BaseWidget.php             Shared category, keywords, stylesheet dependency
     SiteContainer.php          Nested Elementor layout shell
+    HeroContainer.php          FilePino hero with nested Elementor content
     InfoCard.php               Original widget and reference implementation
 assets/
   css/
     omni-widget-pack.css       Brand tokens and shared widget styles
   js/
-    omni-editor.js             Site Container editor registration
+    omni-editor.js             Nested widget registration in the editor
     omni-interactions.js       Mobile navigation and accordion interactions
 languages/                     Translation files (optional)
+demo.html                      Standalone preview of every widget (linked from wp-admin)
 readme.txt                     WordPress.org-style readme
+dist/                          Generated ZIP archives (not committed)
 ```
 
 ## Adding a new widget

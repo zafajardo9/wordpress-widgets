@@ -1,24 +1,288 @@
 (function () {
-	const mobile = window.matchMedia('(max-width: 1024px)');
-	function updateScrollAppearance() {
-		document.documentElement.classList.toggle('owp-page-scrolled', window.scrollY > 24);
+	const hoverOpened = new WeakSet();
+	let layoutFrame = 0;
+	const navbarResize = 'ResizeObserver' in window ? new ResizeObserver(scheduleNavbarLayout) : null;
+	const navbarEditor = new MutationObserver(scheduleNavbarLayout);
+	const previewDocumentId = new URLSearchParams(window.location.search).get('elementor-preview');
+
+	function scheduleNavbarLayout() {
+		if (!layoutFrame) {
+			layoutFrame = window.requestAnimationFrame(updateNavbarLayout);
+		}
 	}
 
-	window.addEventListener('scroll', updateScrollAppearance, { passive: true });
-	window.addEventListener('pageshow', updateScrollAppearance);
+	function updateNavbarLayout() {
+		layoutFrame = 0;
+		const editing = !document.body.classList.contains('elementor-editor-preview')
+			&& (document.body.classList.contains('elementor-editor-active') || window.elementorFrontend?.isEditMode?.());
+		const scrolled = window.scrollY > 8;
+		const adminBar = document.getElementById('wpadminbar');
+		const top = Math.max(0, adminBar?.getBoundingClientRect().bottom ?? 0);
+		document.querySelectorAll('.owp-navbar__slot--sticky').forEach((slot) => {
+			const frame = slot.firstElementChild;
+			const header = editing && slot.closest('.elementor-location-header, [data-elementor-type="header"]');
+			const widgetDocument = editing && slot.closest('[data-elementor-id]');
+			// Keep the active document editable, but preview the site header on other pages.
+			const canPin = !editing || (header && !slot.closest('.elementor-edit-area-active, .elementor-edit-mode')
+				&& widgetDocument?.dataset.elementorId !== previewDocumentId);
+			const bounds = slot.getBoundingClientRect();
+			const pinned = canPin && bounds.width > 0 && (bounds.top < top || (scrolled && bounds.top === top));
+			const wasPinned = slot.classList.contains('owp-navbar__slot--pinned');
+			const isScrolled = pinned && scrolled;
+			if (pinned && !wasPinned) {
+				slot.style.setProperty('--owp-navbar-height', `${frame.offsetHeight}px`);
+			}
+			slot.classList.toggle('owp-navbar__slot--pinned', pinned);
+			if (pinned) {
+				// Measure again after releasing any Elementor containing block.
+				const anchor = wasPinned ? bounds : slot.getBoundingClientRect();
+				slot.style.setProperty('--owp-navbar-top', `${top}px`);
+				slot.style.setProperty('--owp-navbar-left', `${anchor.left}px`);
+				slot.style.setProperty('--owp-navbar-width', `${anchor.width}px`);
+			}
+			if (isScrolled !== slot.classList.contains('owp-navbar__slot--scrolled')) {
+				const active = document.activeElement;
+				const desktop = frame.querySelector('.owp-navbar__desktop');
+				const trigger = frame.querySelector('.owp-navbar__open');
+				slot.classList.toggle('owp-navbar__slot--scrolled', isScrolled);
+				if (isScrolled && desktop && !desktop.getClientRects().length && trigger?.getClientRects().length) {
+					closeSubmenus(desktop);
+					if (desktop.contains(active)) {
+						trigger.focus({ preventScroll: true });
+					}
+				} else if (trigger && active === trigger && !trigger.getClientRects().length) {
+					frame.querySelector('.owp-navbar__brand')?.focus({ preventScroll: true });
+				}
+			}
+		});
+		document.querySelectorAll('.owp-navbar__drawer[open]').forEach((drawer) => {
+			if (!drawer.closest('.owp-navbar').querySelector('.owp-navbar__open').getClientRects().length) {
+				drawer.close();
+				drawer.closest('.owp-navbar').querySelector('.owp-navbar__brand')?.focus({ preventScroll: true });
+			}
+		});
+	}
+
+	window.addEventListener('scroll', scheduleNavbarLayout, { passive: true, capture: true });
+	window.addEventListener('resize', scheduleNavbarLayout);
+	window.addEventListener('pageshow', scheduleNavbarLayout);
+	window.addEventListener('hashchange', syncCurrentLocation);
+	window.addEventListener('pageshow', syncCurrentLocation);
+
+	function syncCurrentLocation() {
+		const current = new URL(window.location.href);
+		document.querySelectorAll('.owp-navbar a:is(.owp-nav-link, .owp-action)[href*="#"]').forEach((link) => {
+			if (link.getAttribute('aria-current') === 'location') {
+				link.removeAttribute('aria-current');
+			}
+			const target = new URL(link.href);
+			if (current.hash && current.hash === target.hash && current.origin === target.origin
+				&& current.pathname.replace(/\/$/, '') === target.pathname.replace(/\/$/, '')
+				&& current.search === target.search) {
+				link.setAttribute('aria-current', 'location');
+			}
+		});
+	}
 
 	function enhanceMenus() {
-		updateScrollAppearance();
+		navbarResize?.disconnect();
+		navbarEditor.disconnect();
+		const observeEditorClass = { attributes: true, attributeFilter: ['class'] };
+		navbarEditor.observe(document.body, observeEditorClass);
+		document.querySelectorAll('.owp-navbar__frame').forEach((frame) => {
+			navbarResize?.observe(frame);
+			const slot = frame.closest('.owp-navbar__slot');
+			if (slot?.classList.contains('owp-navbar__slot--sticky')) {
+				navbarResize?.observe(slot);
+				const widgetDocument = slot.closest('[data-elementor-id]');
+				if (widgetDocument) {
+					navbarEditor.observe(widgetDocument, observeEditorClass);
+				}
+				slot.classList.add('owp-navbar-sticky-ready');
+			}
+		});
 		document.querySelectorAll('.owp-navbar').forEach((nav) => {
+			nav.querySelectorAll('.owp-navbar__wordpress-menu:not(.owp-navbar__wordpress-menu--enhanced)').forEach((menu) => {
+				menu.querySelectorAll('.owp-navbar__submenu-toggle').forEach((toggle, index) => {
+					const submenu = toggle.parentElement.querySelector(':scope > .sub-menu');
+					if (submenu) {
+						submenu.id = submenu.id || `${menu.id}-submenu-${index}`;
+						toggle.setAttribute('aria-controls', submenu.id);
+						toggle.hidden = false;
+						if (menu.closest('.owp-navbar__desktop')) {
+							addSubmenuHover(menu, toggle, submenu);
+						}
+					}
+				});
+				menu.classList.add('owp-navbar__wordpress-menu--enhanced');
+			});
 			const drawer = nav.querySelector('.owp-navbar__drawer');
 			if (drawer && typeof drawer.showModal === 'function') {
 				nav.classList.add('owp-navbar--enhanced');
 				nav.querySelector('.owp-navbar__open').hidden = false;
 			}
 		});
+		syncCurrentLocation();
+		scheduleNavbarLayout();
+	}
+
+	function addSubmenuHover(menu, toggle, submenu) {
+		const item = toggle.parentElement;
+		let closeTimer;
+		item.addEventListener('pointerenter', (event) => {
+			if (event.pointerType !== 'mouse') {
+				return;
+			}
+			window.clearTimeout(closeTimer);
+			const focusedPanel = document.activeElement?.closest('.sub-menu');
+			if (toggle.getAttribute('aria-expanded') !== 'true' && (!menu.contains(focusedPanel) || item.contains(focusedPanel))) {
+				closeSubmenus(menu, item);
+				hoverOpened.add(toggle);
+				toggle.setAttribute('aria-expanded', 'true');
+			}
+		});
+		item.addEventListener('pointerleave', (event) => {
+			if (event.pointerType === 'mouse' && hoverOpened.has(toggle)) {
+				closeTimer = window.setTimeout(() => {
+					if (hoverOpened.has(toggle) && !submenu.contains(document.activeElement)) {
+						closeSubmenus(item);
+					}
+				}, 220);
+			}
+		});
+		item.addEventListener('focusout', (event) => {
+			if (!item.contains(event.relatedTarget) && !item.matches(':hover')) {
+				closeSubmenus(item);
+			}
+		});
+	}
+
+	function closeSubmenus(scope, except = null) {
+		scope.querySelectorAll('.owp-navbar__submenu-toggle[aria-expanded="true"]').forEach((toggle) => {
+			if (!toggle.parentElement.contains(except)) {
+				hoverOpened.delete(toggle);
+				toggle.setAttribute('aria-expanded', 'false');
+			}
+		});
+	}
+
+	function reserveServiceWheelSpace(wheel) {
+		const widget = wheel.closest('.elementor-widget-owp-service-wheel');
+		widget?.style.setProperty('--owp-wheel-layout-height', `${wheel.getBoundingClientRect().height}px`);
+	}
+
+	const serviceWheelResize = 'ResizeObserver' in window ? new ResizeObserver((entries, observer) => {
+		entries.forEach(({ target }) => {
+			if (target.isConnected) {
+				reserveServiceWheelSpace(target);
+			} else {
+				observer.unobserve(target);
+			}
+		});
+	}) : null;
+
+	function enhanceServiceWheels() {
+		document.querySelectorAll('.owp-service-wheel:not(.owp-service-wheel--ready, .owp-service-wheel--wheel-only)').forEach((wheel) => {
+			const choices = wheel.querySelector('.owp-service-wheel__choices');
+			const panelArea = wheel.querySelector('.owp-service-wheel__panels');
+			const pieces = Array.from(choices.querySelectorAll('.owp-service-wheel__piece'));
+			const panels = pieces.map((piece) => panelArea.querySelector('#' + piece.getAttribute('aria-controls')));
+			let selected = 0;
+			let tabStop = 0;
+
+			function show(index) {
+				pieces.forEach((piece, position) => {
+					piece.setAttribute('aria-selected', String(position === index));
+					panels[position].hidden = position !== index;
+				});
+			}
+
+			function setTabStop(index) {
+				pieces[tabStop].tabIndex = -1;
+				pieces[index].tabIndex = 0;
+				tabStop = index;
+			}
+
+			function select(index) {
+				selected = index;
+				setTabStop(index);
+				show(index);
+			}
+
+			choices.setAttribute('role', 'tablist');
+			pieces.forEach((piece, index) => {
+				piece.disabled = false;
+				piece.setAttribute('role', 'tab');
+				piece.tabIndex = index === tabStop ? 0 : -1;
+				panels[index].setAttribute('role', 'tabpanel');
+				panels[index].setAttribute('aria-labelledby', piece.id);
+				panels[index].tabIndex = 0;
+				piece.addEventListener('focus', () => setTabStop(index));
+				piece.addEventListener('click', () => select(index));
+			});
+			choices.addEventListener('pointerover', (event) => {
+				const option = event.target.closest('.owp-service-wheel__option');
+				const index = option ? pieces.indexOf(option.querySelector('.owp-service-wheel__piece')) : -1;
+				if (event.pointerType === 'mouse' && index !== -1 && !panelArea.contains(document.activeElement)) {
+					show(index);
+				}
+			});
+			choices.addEventListener('pointerout', (event) => {
+				if (event.pointerType !== 'mouse' || !event.target.closest('.owp-service-wheel__option')) {
+					return;
+				}
+				const related = event.relatedTarget instanceof Element ? event.relatedTarget : null;
+				if ((related && related.closest('.owp-service-wheel__option')) || panelArea.contains(related)) {
+					return;
+				}
+				show(selected);
+			});
+			choices.addEventListener('keydown', (event) => {
+				const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let next;
+				if (event.key === 'Home') {
+					next = 0;
+				} else if (event.key === 'End') {
+					next = pieces.length - 1;
+				} else if (Object.hasOwn(steps, event.key)) {
+					next = (tabStop + steps[event.key] + pieces.length) % pieces.length;
+				} else {
+					return;
+				}
+				event.preventDefault();
+				select(next);
+				pieces[next].focus();
+			});
+			show(selected);
+			wheel.classList.add('owp-service-wheel--ready');
+			if (wheel.closest('.elementor-widget-owp-service-wheel')) {
+				reserveServiceWheelSpace(wheel);
+				serviceWheelResize?.observe(wheel);
+			}
+		});
 	}
 
 	document.addEventListener('click', (event) => {
+		closeSubmenus(document, event.target);
+		const placeholder = event.target.closest('.owp-nav-link[href="#"]');
+		const submenuToggle = event.target.closest('.owp-navbar__submenu-toggle')
+			|| placeholder?.parentElement.querySelector(':scope > .owp-navbar__submenu-toggle:not([hidden])');
+		if (submenuToggle) {
+			event.preventDefault();
+			const open = hoverOpened.delete(submenuToggle) || submenuToggle.getAttribute('aria-expanded') !== 'true';
+			if (open) {
+				submenuToggle.setAttribute('aria-expanded', 'true');
+			} else {
+				closeSubmenus(submenuToggle.parentElement);
+			}
+			return;
+		}
+
+		const desktopLink = event.target.closest('.owp-navbar__desktop a');
+		if (desktopLink) {
+			closeSubmenus(desktopLink.closest('.owp-navbar__desktop'));
+		}
+
 		const teamControl = event.target.closest('.owp-team__card, [data-owp-team-step]');
 		if (teamControl) {
 			const team = teamControl.closest('.owp-team');
@@ -49,7 +313,7 @@
 		const trigger = event.target.closest('.owp-navbar__open');
 		if (trigger) {
 			const drawer = document.getElementById(trigger.getAttribute('aria-controls'));
-			if (drawer && !drawer.open && mobile.matches) {
+			if (drawer && !drawer.open && trigger.getClientRects().length) {
 				drawer.showModal();
 				trigger.setAttribute('aria-expanded', 'true');
 			}
@@ -73,14 +337,26 @@
 
 	document.addEventListener('close', (event) => {
 		if (event.target.matches('.owp-navbar__drawer')) {
+			closeSubmenus(event.target);
 			event.target.closest('.owp-navbar').querySelector('.owp-navbar__open').setAttribute('aria-expanded', 'false');
 		}
 	}, true);
 
-	mobile.addEventListener('change', () => {
-		if (!mobile.matches) {
-			document.querySelectorAll('.owp-navbar__drawer[open]').forEach((drawer) => drawer.close());
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape' || event.defaultPrevented) {
+			return;
 		}
+		const menu = event.target.closest('.owp-navbar__wordpress-menu');
+		for (let item = menu && event.target.closest('li'); item; item = item.parentElement.closest('li')) {
+			const toggle = item.querySelector(':scope > .owp-navbar__submenu-toggle[aria-expanded="true"]');
+			if (toggle) {
+				closeSubmenus(item);
+				toggle.focus();
+				event.preventDefault();
+				return;
+			}
+		}
+		document.querySelectorAll('.owp-navbar__desktop').forEach((nav) => closeSubmenus(nav));
 	});
 
 	// Group open items on browsers that support details but ignore the name attribute.
@@ -99,13 +375,16 @@
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', enhanceMenus);
+		document.addEventListener('DOMContentLoaded', enhanceServiceWheels);
 	} else {
 		enhanceMenus();
+		enhanceServiceWheels();
 	}
 
 	if (window.jQuery) {
 		window.jQuery(window).on('elementor/frontend/init', () => {
 			window.elementorFrontend.hooks.addAction('frontend/element_ready/owp-navbar.default', enhanceMenus);
+			window.elementorFrontend.hooks.addAction('frontend/element_ready/owp-service-wheel.default', enhanceServiceWheels);
 		});
 	}
 })();

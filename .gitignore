@@ -3,6 +3,10 @@ Thumbs.db
 
 node_modules/
 vendor/
+__pycache__/
+
+# Build output (python3 build.py)
+dist/
 
 *.zip
 *.log
