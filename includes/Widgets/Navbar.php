@@ -129,6 +129,36 @@ final class Navbar extends BaseWidget {
 		}
 		$this->end_controls_section();
 
+		$this->start_controls_section( 'action_style', array(
+			'label' => esc_html__( 'Action Button', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+		) );
+		$this->add_control( 'action_background', array(
+			'label' => esc_html__( 'Background Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( '{{WRAPPER}} .owp-navbar .owp-action' => '--owp-action-bg: {{VALUE}};' ),
+		) );
+		$this->add_control( 'action_text_color', array(
+			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( '{{WRAPPER}} .owp-navbar .owp-action' => '--owp-action-fg: {{VALUE}};' ),
+		) );
+		$this->add_responsive_control( 'action_radius', array(
+			'label' => esc_html__( 'Border Radius', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( 'px', 'rem', '%' ),
+			'selectors' => array( '{{WRAPPER}} .owp-navbar .owp-action' => 'border-radius: {{SIZE}}{{UNIT}};' ),
+		) );
+		$this->add_responsive_control( 'action_padding', array(
+			'label' => esc_html__( 'Padding', 'omni-widget-pack' ),
+			'type' => Controls_Manager::DIMENSIONS,
+			'size_units' => array( 'px', 'em', 'rem', '%' ),
+			'selectors' => array(
+				'{{WRAPPER}} .owp-navbar .owp-action' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+			),
+		) );
+		$this->end_controls_section();
+
 		$this->typography_section( array(
 			'brand' => array( esc_html__( 'Brand Name', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__brand' ),
 			'nav' => array( esc_html__( 'Navigation', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__nav-text' ),

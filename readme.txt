@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.31
+Stable tag: 0.2.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ Yes. Widgets are provided by this plugin, not by a theme, so switching themes ke
 available.
 
 == Changelog ==
+
+= 0.2.32 =
+* Add responsive heading and body text colors and Elementor typography controls to Hero Container.
 
 = 0.2.31 =
 * Enforce Site Container font families across its sections, including widgets with their own font settings.

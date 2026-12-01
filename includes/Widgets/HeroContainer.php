@@ -2,6 +2,7 @@
 namespace Omni\WidgetPack\Widgets;
 
 use Elementor\Controls_Manager;
+use Elementor\Group_Control_Typography;
 use Elementor\Modules\NestedElements\Base\Widget_Nested_Base;
 use Omni\WidgetPack\Plugin;
 
@@ -149,6 +150,40 @@ final class HeroContainer extends Widget_Nested_Base {
 		) );
 		$this->end_controls_section();
 		$this->register_hero_overlay_controls();
+		$this->register_hero_typography_controls();
+	}
+
+	private function register_hero_typography_controls() {
+		$this->start_controls_section( 'hero_typography', array(
+			'label' => esc_html__( 'Hero Typography', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+		) );
+		$copy = '{{WRAPPER}} .owp-hero-container__slot .owp-hero-container__copy';
+		$heading = $copy . ' .owp-hero-container__heading .elementor-heading-title';
+		$body = $copy . ' .owp-hero-container__description';
+
+		$this->add_responsive_control( 'hero_heading_color', array(
+			'label' => esc_html__( 'Heading Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $heading => 'color: {{VALUE}};' ),
+		) );
+		$this->add_group_control( Group_Control_Typography::get_type(), array(
+			'name' => 'hero_heading_typography',
+			'label' => esc_html__( 'Heading Typography', 'omni-widget-pack' ),
+			'selector' => $heading,
+		) );
+		$this->add_responsive_control( 'hero_body_color', array(
+			'label' => esc_html__( 'Body Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'separator' => 'before',
+			'selectors' => array( $body => 'color: {{VALUE}};' ),
+		) );
+		$this->add_group_control( Group_Control_Typography::get_type(), array(
+			'name' => 'hero_body_typography',
+			'label' => esc_html__( 'Body Typography', 'omni-widget-pack' ),
+			'selector' => $body,
+		) );
+		$this->end_controls_section();
 	}
 
 	protected function render() {
