@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.35
+Stable tag: 0.2.36
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Yes. Widgets are provided by this plugin, not by a theme, so switching themes ke
 available.
 
 == Changelog ==
+
+= 0.2.36 =
+* Form Section: top-to-bottom background fade (default #ffc000 to white) with Top Color, Bottom Color, Fade Starts At, Fade Ends At, and Direction settings.
+* Form Section: corner shapes are now optional and off by default.
 
 = 0.2.35 =
 * Service Card: Text Category badge, Service Name, and a rich Text Editor for the body, with the button using the site-wide button styles.

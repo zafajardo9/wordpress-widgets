@@ -101,12 +101,7 @@ class SiteContainer extends Widget_Nested_Base {
 			'label' => esc_html__( 'Appearance', 'omni-widget-pack' ),
 			'tab' => Controls_Manager::TAB_STYLE,
 		) );
-		$this->register_background_preset();
-		$this->add_group_control( Group_Control_Background::get_type(), array(
-			'name' => 'background',
-			'types' => array( 'classic', 'gradient' ),
-			'selector' => $shell,
-		) );
+		$this->register_background_controls( $shell );
 		$this->add_control( 'text_color', array(
 			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
 			'type' => Controls_Manager::COLOR,
@@ -138,6 +133,18 @@ class SiteContainer extends Widget_Nested_Base {
 			'selectors' => array( $shell => '--owp-heading-font: "{{VALUE}}", sans-serif;' ),
 		) );
 		$this->end_controls_section();
+	}
+
+	/**
+	 * @param string $shell Selector for the container shell.
+	 */
+	protected function register_background_controls( $shell ) {
+		$this->register_background_preset();
+		$this->add_group_control( Group_Control_Background::get_type(), array(
+			'name' => 'background',
+			'types' => array( 'classic', 'gradient' ),
+			'selector' => $shell,
+		) );
 	}
 
 	protected function register_background_preset() {

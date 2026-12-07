@@ -94,7 +94,7 @@ final class HighlightText extends BaseWidget {
 
 		$allowed = wp_kses_allowed_html( 'post' );
 		$allowed = array_intersect_key( $allowed, array_flip( array( 'a', 'b', 'br', 'code', 'em', 'i', 's', 'span', 'strong', 'sub', 'sup', 'u' ) ) );
-		$allowed['mark'] = array();
+		$allowed['mark'] = array( 'style' => true );
 		// WYSIWYG paragraphs become line breaks inside phrasing-only elements.
 		$copy = trim( $settings['copy'] ?? '' );
 		if ( 'div' === $tag ) {

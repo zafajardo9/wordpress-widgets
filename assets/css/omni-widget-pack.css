@@ -70,7 +70,12 @@
 .owp-container.owp-form-section {
 	position: relative;
 	isolation: isolate;
-	background-color: #edf5fa;
+	background-color: var(--owp-form-fade-bottom, #ffffff);
+	background-image: linear-gradient(
+		var(--owp-form-fade-angle, 180deg),
+		var(--owp-form-fade-top, #ffc000) var(--owp-form-fade-start, 0%),
+		var(--owp-form-fade-bottom, #ffffff) var(--owp-form-fade-end, 85%)
+	);
 }
 
 .owp-form-section::before {
@@ -83,6 +88,10 @@
 	background-repeat: no-repeat;
 	background-position: right -12.5rem top -5rem, left -13.125rem bottom -6.75rem;
 	background-size: 28.75rem auto, 26.875rem auto;
+}
+
+.elementor-widget-owp-form-section:not(.owp-form-corners-yes) .owp-form-section::before {
+	display: none;
 }
 
 .owp-form-section > .owp-container__inner {

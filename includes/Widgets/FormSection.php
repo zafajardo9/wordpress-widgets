@@ -1,6 +1,7 @@
 <?php
 namespace Omni\WidgetPack\Widgets;
 
+use Elementor\Controls_Manager;
 use Omni\WidgetPack\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -24,8 +25,62 @@ final class FormSection extends SiteContainer {
 		return 'owp-container owp-form-section';
 	}
 
-	protected function register_background_preset() {
-		// The FilePino contact surface is the default for this widget.
+	/**
+	 * A top-to-bottom fade replaces the generic background controls on this widget.
+	 *
+	 * @param string $shell Selector for the container shell.
+	 */
+	protected function register_background_controls( $shell ) {
+		$this->add_control( 'fade_heading', array(
+			'label' => esc_html__( 'Background Fade', 'omni-widget-pack' ),
+			'type' => Controls_Manager::HEADING,
+		) );
+		$this->add_control( 'fade_top_color', array(
+			'label' => esc_html__( 'Top Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'default' => '#ffc000',
+			'selectors' => array( $shell => '--owp-form-fade-top: {{VALUE}};' ),
+		) );
+		$this->add_control( 'fade_bottom_color', array(
+			'label' => esc_html__( 'Bottom Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'default' => '#ffffff',
+			'selectors' => array( $shell => '--owp-form-fade-bottom: {{VALUE}};' ),
+		) );
+		$this->add_control( 'fade_start', array(
+			'label' => esc_html__( 'Fade Starts At', 'omni-widget-pack' ),
+			'description' => esc_html__( 'The top color stays solid down to this point.', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( '%' ),
+			'range' => array( '%' => array( 'min' => 0, 'max' => 100 ) ),
+			'default' => array( 'unit' => '%', 'size' => 0 ),
+			'selectors' => array( $shell => '--owp-form-fade-start: {{SIZE}}%;' ),
+		) );
+		$this->add_control( 'fade_end', array(
+			'label' => esc_html__( 'Fade Ends At', 'omni-widget-pack' ),
+			'description' => esc_html__( 'The bottom color is solid from this point down.', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( '%' ),
+			'range' => array( '%' => array( 'min' => 0, 'max' => 100 ) ),
+			'default' => array( 'unit' => '%', 'size' => 85 ),
+			'selectors' => array( $shell => '--owp-form-fade-end: {{SIZE}}%;' ),
+		) );
+		$this->add_control( 'fade_angle', array(
+			'label' => esc_html__( 'Direction', 'omni-widget-pack' ),
+			'description' => esc_html__( '180° fades top to bottom.', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( 'deg' ),
+			'range' => array( 'deg' => array( 'min' => 0, 'max' => 360 ) ),
+			'default' => array( 'unit' => 'deg', 'size' => 180 ),
+			'selectors' => array( $shell => '--owp-form-fade-angle: {{SIZE}}deg;' ),
+		) );
+		$this->add_control( 'corner_shapes', array(
+			'label' => esc_html__( 'Show Corner Shapes', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SWITCHER,
+			'return_value' => 'yes',
+			'separator' => 'before',
+			'prefix_class' => 'owp-form-corners-',
+		) );
 	}
 
 	protected function get_default_children_elements() {
