@@ -14,6 +14,7 @@
 :where(
 	.elementor-widget-owp-container,
 	.elementor-widget-owp-form-section,
+	.elementor-widget-owp-curved-section,
 	.elementor-widget-owp-cta-banner,
 	.elementor-widget-owp-partners-accreditations,
 	.elementor-widget-owp-service-wheel,
@@ -178,6 +179,65 @@
 	}
 }
 
+/* Curved Section: a container whose bottom edge is a layered wave. */
+.owp-container.owp-curved-section {
+	--owp-curve-height: clamp(48px, 7vw, 110px);
+	--owp-curve-color: #ffffff;
+	--owp-curve-accent: #fde8a4;
+	--owp-curve-accent-scale: 1;
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	padding-block-end: calc(var(--owp-block-padding) + var(--owp-curve-height));
+	/* A flat default so a solid color picked in the Background control fully replaces it. */
+	background-color: #ffc20e;
+}
+
+.owp-curved-section > .owp-container__inner {
+	position: relative;
+	z-index: 1;
+}
+
+.owp-curved-section__curve {
+	position: absolute;
+	inset: auto 0 -1px;
+	z-index: 0;
+	height: calc(var(--owp-curve-height) + 1px);
+	line-height: 0;
+	pointer-events: none;
+}
+
+.owp-curved-section__curve svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.owp-curved-section__fill {
+	fill: var(--owp-curve-color);
+}
+
+.owp-curved-section__accent {
+	fill: var(--owp-curve-accent);
+	transform: scaleY(var(--owp-curve-accent-scale));
+	transform-box: view-box;
+	transform-origin: 50% 100%;
+}
+
+.owp-curve-flip-yes .owp-curved-section__curve svg {
+	transform: scaleX(-1);
+}
+
+.elementor-widget-owp-curved-section:not(.owp-curve-yes) > .owp-curved-section,
+.elementor-widget-owp-curved-section:not(.owp-curve-yes) > .elementor-widget-container > .owp-curved-section {
+	padding-block-end: var(--owp-block-padding);
+}
+
+.elementor-widget-owp-curved-section:not(.owp-curve-yes) .owp-curved-section__curve {
+	display: none;
+}
+
 .owp-gutter-compact > .owp-container,
 .owp-gutter-compact > .elementor-widget-container > .owp-container {
 	--owp-gutter: 40px;
@@ -221,13 +281,13 @@
 		--owp-gutter: 20px;
 	}
 
-	:where(.elementor-widget-owp-container, .elementor-widget-owp-form-section) > .owp-container,
-	:where(.elementor-widget-owp-container, .elementor-widget-owp-form-section) > .elementor-widget-container > .owp-container {
+	:where(.elementor-widget-owp-container, .elementor-widget-owp-form-section, .elementor-widget-owp-curved-section) > .owp-container,
+	:where(.elementor-widget-owp-container, .elementor-widget-owp-form-section, .elementor-widget-owp-curved-section) > .elementor-widget-container > .owp-container {
 		--owp-block-padding: 40px;
 	}
 
-	.owp-vertical-compact:is(.elementor-widget-owp-container, .elementor-widget-owp-form-section) > .owp-container,
-	.owp-vertical-compact:is(.elementor-widget-owp-container, .elementor-widget-owp-form-section) > .elementor-widget-container > .owp-container {
+	.owp-vertical-compact:is(.elementor-widget-owp-container, .elementor-widget-owp-form-section, .elementor-widget-owp-curved-section) > .owp-container,
+	.owp-vertical-compact:is(.elementor-widget-owp-container, .elementor-widget-owp-form-section, .elementor-widget-owp-curved-section) > .elementor-widget-container > .owp-container {
 		--owp-block-padding: 24px;
 	}
 
@@ -607,8 +667,11 @@ a.owp-action--icon {
 }
 
 .owp-navbar.owp-widget .owp-action {
-	--owp-action-fg: var(--owp-button-primary-fg, #244d69);
 	font-weight: 600;
+}
+
+.owp-navbar .owp-action--primary {
+	--owp-action-fg: var(--owp-button-primary-fg, #244d69);
 }
 
 .owp-navbar__brand img,
@@ -1910,7 +1973,6 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 	}
 }
 
-.owp-service-card,
 .owp-info-card {
 	overflow: hidden;
 	border: 1px solid var(--owp-border);
@@ -1919,35 +1981,66 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 	color: var(--owp-text);
 }
 
-.owp-service-card--tint {
-	background: var(--owp-tint);
+/* Service Card: soft panel with a category badge that overlaps the top-right corner. */
+.owp-service-card {
+	--owp-service-card-bg: #eaf0f5;
+	--owp-service-card-radius: 1rem;
+	position: relative;
+	box-sizing: border-box;
+	border-radius: var(--owp-service-card-radius);
+	background: var(--owp-service-card-bg);
+	color: #1f1f1f;
 }
 
-.owp-service-card__image {
-	display: block;
-	width: 100%;
-	aspect-ratio: 16 / 9;
-	object-fit: cover;
+.owp-service-card--has-badge {
+	margin-block-start: 1.125rem;
+}
+
+.owp-widget .owp-service-card__badge {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-end: -0.25rem;
+	max-width: calc(100% - 2rem);
+	margin: 0;
+	padding: 0.375em 1em;
+	border-radius: 0.5rem;
+	background: var(--owp-yellow);
+	color: var(--owp-text);
+	font-size: 0.9375em;
+	font-weight: 500;
+	line-height: 1.3;
+	transform: translateY(-50%);
 }
 
 .owp-service-card__copy {
 	gap: 0.75rem;
-	padding: 1.5rem;
+	padding: 2.75rem 1.25rem 1.75rem;
 }
 
 .owp-service-card .owp-widget-title {
-	color: var(--owp-blue);
-	font-size: 1.5625em;
+	margin-block-end: 0.25rem;
+	color: #132c47;
+	font-size: 1.75em;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
-.owp-service-card__tag {
-	color: var(--owp-blue);
-	font-size: 1em;
-	font-weight: 650;
+.owp-service-card__content {
+	margin-block-end: 0.75rem;
+	line-height: 1.45;
 }
 
-.owp-service-card__tag--red {
-	color: var(--owp-red);
+.owp-service-card__content > * {
+	margin: 0;
+}
+
+.owp-service-card__content > * + * {
+	margin-block-start: 0.5em;
+}
+
+.owp-service-card__content :is(ul, ol) {
+	padding-inline-start: 1.25em;
 }
 
 .owp-service-overview-shell {
@@ -2578,4 +2671,35 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 	.owp-accordion__chevron {
 		transition: none;
 	}
+}
+
+/* Animated Highlight Text */
+.owp-highlight-text mark {
+	background-color: transparent;
+	background-image: linear-gradient(var(--owp-highlight-color, #ffe47a), var(--owp-highlight-color, #ffe47a));
+	background-position: left center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	color: inherit;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.owp-highlight-text[data-highlight-effect="right"] mark {
+	background-position: right center;
+}
+
+.owp-highlight-text[data-highlight-effect="center"] mark {
+	background-position: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.owp-highlight-text:is([data-highlight-effect="left"], [data-highlight-effect="right"], [data-highlight-effect="center"]) mark {
+		animation: owp-highlight-sweep var(--owp-highlight-duration, 700ms) ease-out var(--owp-highlight-delay, 100ms) both;
+	}
+}
+
+@keyframes owp-highlight-sweep {
+	from { background-size: 0% 100%; }
+	to { background-size: 100% 100%; }
 }

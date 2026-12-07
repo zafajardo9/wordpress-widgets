@@ -2,6 +2,7 @@
 namespace Omni\WidgetPack\Widgets;
 
 use Elementor\Controls_Manager;
+use Omni\WidgetPack\ButtonStyles;
 use Omni\WidgetPack\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -74,8 +75,6 @@ final class Navbar extends BaseWidget {
 			'condition' => array( 'menu_source!' => 'manual' ),
 			'description' => esc_html__( 'Nest links under a parent item in your WordPress menu to show its submenu. Phones use the navigation drawer.', 'omni-widget-pack' ),
 		) );
-		$this->field( 'action_text', esc_html__( 'Action Label', 'omni-widget-pack' ), Controls_Manager::TEXT, esc_html__( 'Talk to Us', 'omni-widget-pack' ) );
-		$this->field( 'action_url', esc_html__( 'Action Link', 'omni-widget-pack' ), Controls_Manager::URL, array( 'url' => '#contact' ) );
 		$this->field( 'owp_sticky_navigation', esc_html__( 'Sticky Navigation', 'omni-widget-pack' ), Controls_Manager::SELECT, 'yes', array(
 			'options' => array(
 				'yes' => esc_html__( 'Yes', 'omni-widget-pack' ),
@@ -90,6 +89,25 @@ final class Navbar extends BaseWidget {
 			),
 			'description' => esc_html__( 'Normal adds a solid background on scroll. Floating shows the logo and a round menu button on a transparent bar.', 'omni-widget-pack' ),
 			'condition' => array( 'owp_sticky_navigation!' => 'no' ),
+		) );
+		$this->end_controls_section();
+
+		$this->start_controls_section( 'action_content', array(
+			'label' => esc_html__( 'Action Button', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_CONTENT,
+		) );
+		$this->field( 'action_visibility', esc_html__( 'Show Action Button', 'omni-widget-pack' ), Controls_Manager::SWITCHER, 'yes' );
+		$action_enabled = array( 'action_visibility' => 'yes' );
+		$this->field( 'action_text', esc_html__( 'Label', 'omni-widget-pack' ), Controls_Manager::TEXT, esc_html__( 'Talk to Us', 'omni-widget-pack' ), array(
+			'condition' => $action_enabled,
+		) );
+		$this->field( 'action_url', esc_html__( 'Link', 'omni-widget-pack' ), Controls_Manager::URL, array( 'url' => '#contact' ), array(
+			'options' => array( 'url', 'is_external', 'nofollow' ),
+			'condition' => $action_enabled,
+		) );
+		$this->field( 'action_variant', esc_html__( 'Variant', 'omni-widget-pack' ), Controls_Manager::SELECT, 'primary', array(
+			'options' => ButtonStyles::variants(),
+			'condition' => $action_enabled,
 		) );
 		$this->end_controls_section();
 
@@ -132,10 +150,12 @@ final class Navbar extends BaseWidget {
 		$this->start_controls_section( 'action_style', array(
 			'label' => esc_html__( 'Action Button', 'omni-widget-pack' ),
 			'tab' => Controls_Manager::TAB_STYLE,
+			'condition' => $action_enabled,
 		) );
 		$this->add_control( 'action_background', array(
 			'label' => esc_html__( 'Background Color', 'omni-widget-pack' ),
 			'type' => Controls_Manager::COLOR,
+			'condition' => array( 'action_variant!' => 'text' ),
 			'selectors' => array( '{{WRAPPER}} .owp-navbar .owp-action' => '--owp-action-bg: {{VALUE}};' ),
 		) );
 		$this->add_control( 'action_text_color', array(
@@ -278,7 +298,16 @@ final class Navbar extends BaseWidget {
 		} elseif ( 'manual' === $source || ( 'auto' === $source && ! $menu ) ) {
 			$this->render_manual_links();
 		}
-		$this->link( $settings['action_text'], $settings['action_url'], 'owp-action owp-action--primary', false, array(), $this->is_current_link( $settings['action_url']['url'] ?? '' ) );
+		if ( 'yes' !== ( $settings['action_visibility'] ?? 'yes' ) ) {
+			return;
+		}
+
+		$variant = $settings['action_variant'] ?? 'primary';
+		if ( ! isset( ButtonStyles::variants()[ $variant ] ) ) {
+			$variant = 'primary';
+		}
+		$link = $settings['action_url'] ?? array();
+		$this->link( $settings['action_text'] ?? '', $link, 'owp-action owp-action--' . $variant, 'text' === $variant, array(), $this->is_current_link( $link['url'] ?? '' ) );
 	}
 
 	protected function render() {

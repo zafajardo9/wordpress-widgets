@@ -45,6 +45,47 @@ final class CtaBanner extends BaseWidget {
 		) );
 		$this->end_controls_section();
 
+		$this->start_controls_section( 'action_style', array(
+			'label' => esc_html__( 'Action Button', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+		) );
+		$action_selector = '{{WRAPPER}} .owp-cta-banner a.owp-action';
+		$this->add_control( 'action_background', array(
+			'label' => esc_html__( 'Background Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $action_selector => '--owp-action-bg: {{VALUE}};' ),
+		) );
+		$this->add_control( 'action_text_color', array(
+			'label' => esc_html__( 'Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $action_selector => '--owp-action-fg: {{VALUE}};' ),
+		) );
+		$this->add_control( 'action_hover_background', array(
+			'label' => esc_html__( 'Hover Background Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $action_selector . ':is(:hover, :focus-visible)' => 'background-color: {{VALUE}};' ),
+		) );
+		$this->add_control( 'action_hover_text_color', array(
+			'label' => esc_html__( 'Hover Text Color', 'omni-widget-pack' ),
+			'type' => Controls_Manager::COLOR,
+			'selectors' => array( $action_selector . ':is(:hover, :focus-visible)' => 'color: {{VALUE}};' ),
+		) );
+		$this->add_responsive_control( 'action_radius', array(
+			'label' => esc_html__( 'Border Radius', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( 'px', 'rem', '%' ),
+			'selectors' => array( $action_selector => 'border-radius: {{SIZE}}{{UNIT}};' ),
+		) );
+		$this->add_responsive_control( 'action_padding', array(
+			'label' => esc_html__( 'Padding', 'omni-widget-pack' ),
+			'type' => Controls_Manager::DIMENSIONS,
+			'size_units' => array( 'px', 'em', 'rem', '%' ),
+			'selectors' => array(
+				$action_selector => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+			),
+		) );
+		$this->end_controls_section();
+
 		$this->typography_section( array(
 			'heading' => array( esc_html__( 'Heading', 'omni-widget-pack' ), '.owp-cta-banner .owp-widget-heading' ),
 			'body' => array( esc_html__( 'Description', 'omni-widget-pack' ), '.owp-cta-banner__description' ),

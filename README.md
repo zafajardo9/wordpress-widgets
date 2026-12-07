@@ -39,6 +39,10 @@ For distribution, run `python3 build.py` to produce an upload-ready ZIP (see
 
 ## Building a distributable ZIP
 
+For every updated plugin build, bump the version in the plugin header and
+`OWP_VERSION` in `omni-widget-pack.php`, update the stable tag and changelog
+in `readme.txt`, then rebuild the ZIP.
+
 `build.py` turns this repository into a WordPress-ready ZIP using only the Python
 standard library.
 
@@ -46,9 +50,10 @@ standard library.
 python3 build.py
 ```
 
-Output: `dist/omni-widget-pack-<version>.zip` — the version comes from the main plugin
-header, and the archive contains a single top-level `omni-widget-pack/` folder, which is
-exactly what **Plugins → Add New → Upload Plugin** expects.
+Output: `dist/omni-widget-pack.zip` — the filename carries no version, so each build
+overwrites the previous archive instead of piling up `-0.2.x` copies. The archive contains
+a single top-level `omni-widget-pack/` folder, which is exactly what **Plugins → Add New →
+Upload Plugin** expects.
 
 | Option | Description |
 | --- | --- |
@@ -56,21 +61,46 @@ exactly what **Plugins → Add New → Upload Plugin** expects.
 | `--no-lint` | Skip the PHP syntax check. |
 | `-q`, `--quiet` | Print only errors. |
 
-What the script does before writing the archive:
+### Packaging rules
+
+These are enforced by `build.py`, not conventions. A violation stops the build with an
+error, so a bad archive is never written.
+
+| # | Rule | What it prevents |
+| --- | --- | --- |
+| 1 | **One stable archive name:** `<slug>.zip`, never a version suffix. | `omni-widget-pack-0.2.33.zip` vs `-0.2.34.zip` confusion at upload time. |
+| 2 | **One top-level folder** inside the archive, named `<slug>/`. | WordPress rejecting the upload or unpacking into a stray directory. |
+| 3 | **Version agreement:** the header `Version:`, `OWP_VERSION`, `readme.txt` `Stable tag`, and the newest changelog entry all carry the same number. | A stale constant shipping stale cache-busting keys, or a readme contradicting the plugin. |
+| 4 | **No development files:** `.git`, `dist`, `node_modules`, `vendor`, `build.py`, `concepts_brief.md`, archives, logs, backups, `.gitkeep`, `.DS_Store`. | Shipping the repo's history, an old ZIP, or a 20 MB `concepts_brief.md`. |
+| 5 | **Every entry is byte-identical to its source file.** The finished archive is re-opened and each entry compared with the working tree. | A stale copy hiding inside an otherwise correct archive. |
+| 6 | **Reproducible output:** sorted entries, fixed `1980-01-01` timestamps, fixed `0644` file mode, deflate level 9, no host-specific metadata. | Two builds of the same tree producing different bytes, so a hash can't identify a release. |
+| 7 | **Media is not deflated twice:** already-compressed containers (`.zip`, `.gz`, `.mp3`, `.mp4`, `.webm`, `.pdf`, `.woff2`, `.avif`) are stored. PNG/JPEG stay in deflate — measured here at ~8% and ~1.4% savings, so storing them would just inflate the download. | Pointless build time and a larger archive. |
+
+A custom `--output-dir` inside the project is excluded from the archive automatically, so a
+build can never pack its own previous output.
+
+To verify rule 6 by hand:
+
+```bash
+python3 build.py && sha256sum dist/omni-widget-pack.zip
+python3 build.py && sha256sum dist/omni-widget-pack.zip   # same hash
+```
+
+What the script does, in order:
 
 1. Reads `Plugin Name`, `Version`, and `Text Domain` from the main plugin file.
 2. Fails if `includes/`, `assets/`, or `readme.txt` is missing.
-3. Lints every PHP file with `php -n -l` when the PHP CLI is available.
-4. Skips development-only content (`.git`, `.playwright-mcp`, `node_modules`, `vendor`,
-   `dist`, `concepts_brief.md`, the build script itself, archives, and logs).
-5. Re-opens the finished ZIP to confirm it is readable, contains the main plugin file,
-   and has the expected entry count.
+3. Checks the four version locations for agreement.
+4. Collects the file list, excluding development-only content.
+5. Lints every PHP file with `php -n -l` when the PHP CLI is available.
+6. Writes the archive deterministically, then re-opens it to re-check the entry count, the
+   top-level folder, the exclusions, and every entry's bytes.
 
 Requires Python 3.8+. `dist/` is generated output and is ignored by Git.
 
 ## Previewing the widgets
 
-Open `demo.html` in a browser from the plugin folder to see sample content for all twelve
+Open `demo.html` in a browser from the plugin folder to see sample content for the
 widgets. In WordPress, open **Omni Widgets** in the admin sidebar to see which widgets
 are available in Elementor and open the same demo.
 
@@ -80,6 +110,7 @@ are available in Elementor and open the same demo.
 | --- | --- | --- |
 | Site Container | `owp-container` | Nested layout shell with responsive gutters and shared typography. |
 | Form Section | `owp-form-section` | Nested contact section with a built-in FilePino background and an editable form area. |
+| Curved Section | `owp-curved-section` | Nested section with a layered wave along the bottom; background, curve, and accent band colors are editable. |
 | Button | `owp-button` | Primary, Secondary, Accent, Ghost, Text Link, Custom, and Icon Only variants. |
 | Navigation Bar | `owp-navbar` | WordPress menus, dropdowns, brand, action, and responsive drawer. |
 | Universal Footer | `owp-footer` | Four columns, contact details, social links, and an automatic copyright year. |
@@ -88,10 +119,11 @@ are available in Elementor and open the same demo.
 | Service Milestones | `owp-service-milestones` | Glowing connector, white-bordered markers, and editable labels and icons. |
 | CTA Banner | `owp-cta-banner` | Cover photo, badge, highlighted heading, and action. |
 | Partners and Accreditations | `owp-partners-accreditations` | Editable partner logos and registration seals that wrap to fit the available width. |
-| Service Card | `owp-service-card` | Thumbnail, title, tag, description, and action. |
+| Service Card | `owp-service-card` | Text category badge, service name, rich text editor, and a site-styled button. |
 | Service Overview Card | `owp-service-overview-card` | FilePino service summary with a thumbnail and consultation button. |
 | Service Wheel | `owp-service-wheel` | Interactive puzzle wheel with individual rich-text service panels. |
 | Feature Card | `owp-feature-card` | Icon, title, and description with a bottom divider. |
+| Animated Highlight Text | `owp-highlight-text` | Rich text with animated highlights, configurable color and timing, and a selectable HTML element. |
 | Accordion / FAQ | `owp-accordion` | Single or multiple expansion and optional FAQ JSON-LD. |
 | Our Team Carousel | `owp-team-carousel` | Selectable team cards with a featured portrait and rich-text profile. |
 | Office Hours | `owp-office-hours` | Response commitment with editable hours and time zone. |
@@ -102,6 +134,15 @@ In **Partners and Accreditations**, use **Content → Partner logos** to add and
 Under **Logo Layout**, set separate row counts for desktop, tablet, and mobile, or use
 `0` to wrap automatically. Layouts follow the widget container’s width, and logos
 can wrap onto extra rows when they need more space.
+
+## Highlighting text
+
+Add **Animated Highlight Text** in Elementor and select the **HTML element** under
+**Content**. In the rich-text editor's **Text** tab, wrap each word or phrase you
+want to highlight in `<mark>` tags, such as `Build with <mark>confidence</mark>.`.
+Use **Style → Highlight** to choose the color, sweep direction, duration, and
+delay, or switch to a static highlight.
+
 
 ## Shared button styles
 
@@ -256,7 +297,7 @@ their saved content.
 ## Project structure
 
 ```text
-build.py                       Validates the plugin and packages dist/<slug>-<version>.zip
+build.py                       Validates the plugin and packages dist/<slug>.zip
 omni-widget-pack.php           Plugin header, constants, namespace autoloader
 includes/
   Plugin.php                   Bootstrap, Elementor hooks, widget registry, requirements notice

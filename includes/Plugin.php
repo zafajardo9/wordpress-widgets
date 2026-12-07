@@ -45,6 +45,7 @@ final class Plugin {
 	 */
 	private $widgets = array(
 		Widgets\Button::class,
+		Widgets\HighlightText::class,
 		Widgets\Navbar::class,
 		Widgets\Footer::class,
 		Widgets\Hero::class,
@@ -136,6 +137,7 @@ final class Plugin {
 			$widgets_manager->register( new Widgets\SiteContainer() );
 			$widgets_manager->register( new Widgets\HeroContainer() );
 			$widgets_manager->register( new Widgets\FormSection() );
+			$widgets_manager->register( new Widgets\CurvedSection() );
 		}
 
 		foreach ( $this->widgets as $widget_class ) {
@@ -261,6 +263,7 @@ final class Plugin {
 						<?php foreach ( array(
 							'owp-container' => __( 'Site Container', 'omni-widget-pack' ),
 							'owp-hero-container' => __( 'Hero Container', 'omni-widget-pack' ),
+							'owp-curved-section' => __( 'Curved Section', 'omni-widget-pack' ),
 						) as $slug => $title ) : ?>
 							<?php
 							if ( isset( $widgets[ $slug ] ) ) {

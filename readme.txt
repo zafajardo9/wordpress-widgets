@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.32
+Stable tag: 0.2.35
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,20 @@ Yes. Widgets are provided by this plugin, not by a theme, so switching themes ke
 available.
 
 == Changelog ==
+
+= 0.2.35 =
+* Service Card: Text Category badge, Service Name, and a rich Text Editor for the body, with the button using the site-wide button styles.
+* Service Card: default background #eaf0f5 with Card, Text Category, Service Name, Text Editor, and Button style settings.
+* Bump asset versions so browsers and caches load the updated Service Card and Curved Section styles.
+
+= 0.2.34 =
+* Add the Curved Section nested container with a layered wave along its bottom edge.
+* Add the Animated Highlight Text widget.
+* Add background, border, padding, gap, HTML tag, and typography controls to Service Card.
+
+= 0.2.33 =
+* Add visibility and preset controls for the Navigation Bar action button.
+* Add normal and hover colors, responsive padding, and border radius controls for the CTA Banner action button.
 
 = 0.2.32 =
 * Add responsive heading and body text colors and Elementor typography controls to Hero Container.

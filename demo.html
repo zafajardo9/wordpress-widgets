@@ -67,6 +67,17 @@
 			.gallery .owp-team__arrow { flex-basis: 36px; min-height: 36px; }
 			.gallery .owp-team__thumb { flex-basis: 4.5rem; }
 		}
+		.highlight-demo { display: grid; gap: 1.5rem; }
+		.highlight-demo__preview { padding: clamp(1rem, 4vw, 2rem); background: #eef3f1; border-radius: .75rem; overflow-wrap: anywhere; }
+		.highlight-demo__preview > * { margin: 0; font-size: clamp(1.5rem, 4vw, 3rem); font-weight: 700; line-height: 1.2; white-space: pre-wrap; }
+		.highlight-demo__controls { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+		.highlight-demo__controls label { display: grid; gap: .3rem; align-content: start; font-weight: 600; }
+		.highlight-demo__controls :is(input, select, textarea, button) { font: inherit; color: inherit; }
+		.highlight-demo__controls :is(input, select, textarea) { box-sizing: border-box; width: 100%; padding: .45rem; border: 1px solid #9dada8; border-radius: .35rem; background: #fff; }
+		.highlight-demo__controls input[type="color"] { min-height: 2.5rem; }
+		.highlight-demo__source, .highlight-demo__actions { grid-column: 1 / -1; }
+		.highlight-demo__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+		.highlight-demo__actions button { padding: .4rem .8rem; border: 1px solid #102630; border-radius: .35rem; background: #102630; color: #fff; cursor: pointer; }
 	</style>
 </head>
 <body>
@@ -77,7 +88,7 @@
 <main>
 	<div class="gallery gallery-intro">
 		<h1>Widget showcase</h1>
-		<p>Explore twelve Elementor widgets, from interactive team profiles to the building blocks of a business website.</p>
+		<p>Explore Elementor widgets, from interactive team profiles to the building blocks of a business website.</p>
 	</div>
 	<section class="gallery-example" id="owp-hero">
 		<h2 class="gallery">Hero Section</h2>
@@ -194,19 +205,54 @@
 		<a href="#owp-feature-card">Feature Card</a>
 		<a href="#owp-info-card">Info Card</a>
 		<a href="#owp-cta-banner">CTA Banner</a>
+		<a href="#owp-highlight-text">Animated Highlight Text</a>
 		<a href="#owp-accordion">Accordion / FAQ</a>
 		<a href="#owp-team-carousel">Our Team Carousel</a>
 		<a href="#owp-footer">Universal Footer</a>
 	</nav>
 
 	<div class="gallery-grid">
+		<section class="gallery-example" id="owp-highlight-text">
+			<h2>Animated Highlight Text</h2>
+			<div class="gallery-preview highlight-demo">
+				<div class="highlight-demo__preview" id="highlight-demo-preview">
+					<h3 class="owp-highlight-text" data-highlight-effect="left">Build your business with <mark>confidence</mark>.</h3>
+				</div>
+				<form class="highlight-demo__controls" id="highlight-demo-controls">
+					<label class="highlight-demo__source">Text (use &lt;mark&gt; for highlights)
+						<textarea name="copy" rows="3">Build your business with &lt;mark&gt;confidence&lt;/mark&gt;.</textarea>
+					</label>
+					<div class="highlight-demo__actions">
+						<button type="button" id="highlight-demo-selection">Highlight selection</button>
+						<button type="submit">Replay animation</button>
+					</div>
+					<label>HTML element
+						<select name="tag">
+							<option>h1</option><option>h2</option><option selected>h3</option><option>h4</option>
+							<option>h5</option><option>h6</option><option>p</option><option>div</option><option>span</option>
+						</select>
+					</label>
+					<label>Highlight color <input name="color" type="color" value="#ffe47a"></label>
+					<label>Animation
+						<select name="effect">
+							<option value="left">Left to right</option>
+							<option value="right">Right to left</option>
+							<option value="center">From center</option>
+							<option value="none">Static</option>
+						</select>
+					</label>
+					<label>Duration (ms) <input name="duration" type="number" min="100" max="5000" step="50" value="700"></label>
+					<label>Delay (ms) <input name="delay" type="number" min="0" max="5000" step="50" value="100"></label>
+				</form>
+			</div>
+		</section>
 	<section class="gallery-example" id="owp-navbar">
 		<h2>Navigation Bar</h2>
 		<div class="gallery-preview">
 			<div class="owp-navbar__frame">
 				<header class="owp-navbar owp-widget">
 					<a class="owp-navbar__brand" href="#top">FilePino</a>
-					<nav class="owp-navbar__desktop" aria-label="Example site navigation">
+				<nav class="owp-navbar__desktop" aria-label="Example site navigation">
 						<ul class="owp-nav-links">
 							<li><a class="owp-nav-link" href="#top">Home</a></li>
 							<li><a class="owp-nav-link" href="#owp-service-card">Services</a></li>
@@ -543,13 +589,15 @@
 	<section class="gallery-example" id="owp-service-card">
 		<h2>Service Card</h2>
 		<div class="gallery-preview">
-			<article class="owp-service-card owp-service-card--tint owp-widget">
-				<img class="owp-service-card__image" src="assets/images/cta-team.jpg" alt="" loading="lazy">
+			<article class="owp-service-card owp-service-card--has-badge owp-widget">
+				<p class="owp-service-card__badge">Business Operations &amp; Outsourcing</p>
 				<div class="owp-service-card__copy">
-					<p class="owp-service-card__tag">Formation &amp; setup</p>
-					<h3 class="owp-widget-title">Business Registration</h3>
-					<p class="owp-service-card__description">Get help with company formation, permits, and government registrations.</p>
-					<a class="owp-action owp-action--text" href="#owp-accordion">Learn more <span aria-hidden="true">→</span></a>
+					<h3 class="owp-widget-title">Accounting, Bookkeeping &amp; Tax Compliance</h3>
+					<div class="owp-service-card__content">
+						<p><span style="color: #168ac1;">We keep your books and taxes compliant.</span></p>
+						<p>Whether you need accounting, bookkeeping, or tax compliance, we handle your financial records and tax obligations to keep your business compliant.</p>
+					</div>
+					<a class="owp-button owp-action owp-action--primary" href="#owp-accordion">Learn More</a>
 				</div>
 			</article>
 		</div>
@@ -637,5 +685,49 @@
 	</div>
 </main>
 <script>document.getElementById('demo-year').textContent = new Date().getFullYear();</script>
+<script>
+	(() => {
+		const form = document.getElementById('highlight-demo-controls');
+		const preview = document.getElementById('highlight-demo-preview');
+		const { copy, tag, color, effect, duration, delay } = form.elements;
+		const selection = document.getElementById('highlight-demo-selection');
+
+		function updatePreview() {
+			const text = document.createElement(tag.value);
+			text.className = 'owp-highlight-text';
+			text.dataset.highlightEffect = effect.value;
+			text.style.setProperty('--owp-highlight-color', color.value);
+			text.style.setProperty('--owp-highlight-duration', (duration.value || 700) + 'ms');
+			text.style.setProperty('--owp-highlight-delay', (delay.value || 0) + 'ms');
+
+			let end = 0;
+			for (const match of copy.value.matchAll(/<mark>([\s\S]*?)<\/mark>/gi)) {
+				text.append(copy.value.slice(end, match.index));
+				const mark = document.createElement('mark');
+				mark.textContent = match[1];
+				text.append(mark);
+				end = match.index + match[0].length;
+			}
+			text.append(copy.value.slice(end));
+			preview.replaceChildren(text);
+		}
+
+		form.addEventListener('input', updatePreview);
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			updatePreview();
+		});
+		selection.addEventListener('click', () => {
+			const { selectionStart, selectionEnd, value } = copy;
+			const selected = value.slice(selectionStart, selectionEnd);
+			const insideMark = /<mark>[^<]*$/i.test(value.slice(0, selectionStart));
+			if (selected.trim() && !/[<>]/.test(selected) && !insideMark) {
+				copy.setRangeText('<mark>' + selected + '</mark>', selectionStart, selectionEnd, 'end');
+				updatePreview();
+			}
+			copy.focus();
+		});
+	})();
+</script>
 </body>
 </html>

@@ -45,9 +45,16 @@
 			}
 		}
 
+		class CurvedSection extends NestedElement {
+			getType() {
+				return 'owp-curved-section';
+			}
+		}
+
 		editor.elementsManager.registerElementType(new OmniContainer());
 		editor.elementsManager.registerElementType(new HeroContainer());
 		editor.elementsManager.registerElementType(new FormSection());
+		editor.elementsManager.registerElementType(new CurvedSection());
 	}
 
 	if (typeof editor.modules.elements.types.NestedElementBase === 'function') {

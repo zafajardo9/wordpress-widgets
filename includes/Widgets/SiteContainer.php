@@ -187,7 +187,12 @@ class SiteContainer extends Widget_Nested_Base {
 					$child->print_element();
 				}
 			} ?>
-		</div></div>
+		</div><?php $this->render_decoration(); ?></div>
 		<?php
 	}
+
+	/**
+	 * Print static graphics inside the shell, after the content slot. Subclasses override this.
+	 */
+	protected function render_decoration() {}
 }
