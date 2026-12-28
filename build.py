@@ -24,6 +24,11 @@ from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent
+PLUGIN_CONSTANTS = {
+    "omni-widget-pack": "OWP_VERSION",
+    "omni-file-manager": "OFM_VERSION",
+    "omni-fonts": "OMF_VERSION",
+}
 
 EXCLUDED_DIRS = {
     ".git",
@@ -116,7 +121,6 @@ STORE_EXTENSIONS = frozenset(
     }
 )
 
-VERSION_CONSTANT = re.compile(r"define\(\s*'OWP_VERSION'\s*,\s*'([^']+)'\s*\)")
 STABLE_TAG = re.compile(r"^Stable tag:\s*(.+?)\s*$", re.MULTILINE)
 CHANGELOG_HEADING = "== Changelog =="
 CHANGELOG_ENTRY = re.compile(r"^=\s*([0-9][0-9A-Za-z.\-]*)\s*=\s*$", re.MULTILINE)
@@ -229,10 +233,12 @@ def validate_plugin(root: Path, info: PluginInfo) -> None:
 def version_facts(root: Path, info: PluginInfo) -> List[Tuple[str, str]]:
     """Return every place that records the plugin version, in reading order."""
     main_text = info.main_file.read_text(encoding="utf-8", errors="replace")
-    match = VERSION_CONSTANT.search(main_text)
+    constant = PLUGIN_CONSTANTS[info.slug]
+    pattern = rf"define\(\s*'{constant}'\s*,\s*'([^']+)'\s*\)"
+    match = re.search(pattern, main_text)
     facts: List[Tuple[str, str]] = [
         ("plugin header Version", info.version),
-        ("OWP_VERSION constant", match.group(1).strip() if match else MISSING),
+        (f"{constant} constant", match.group(1).strip() if match else MISSING),
     ]
 
     readme = root / "readme.txt"
@@ -476,7 +482,7 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="build.py",
         description=(
-            "Validate the Omni Widget Pack plugin and package it into a "
+            "Validate a plugin and package it into a "
             "WordPress-ready ZIP archive."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -487,13 +493,14 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
             "  python3 build.py --no-lint --quiet\n"
         ),
     )
+    parser.add_argument("plugin", nargs="?", default="omni-widget-pack", choices=PLUGIN_CONSTANTS)
     parser.add_argument(
         "-o",
         "--output-dir",
         default="dist",
         metavar="DIR",
         help="directory for the archive; relative paths resolve from the "
-        "plugin root (default: dist)",
+        "repository root (default: dist)",
     )
     parser.add_argument(
         "--no-lint",
@@ -518,9 +525,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(message)
 
     try:
-        info = discover_plugin(ROOT)
-        validate_plugin(ROOT, info)
-        verify_version_consistency(ROOT, info)
+        plugin_root = ROOT / "plugins" / args.plugin
+        info = discover_plugin(plugin_root)
+        if info.slug != args.plugin:
+            raise BuildError(f"expected slug {args.plugin}, found {info.slug}")
+        validate_plugin(plugin_root, info)
+        verify_version_consistency(plugin_root, info)
 
         if info.text_domain and info.text_domain != info.slug:
             print(
@@ -535,7 +545,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             output_dir = ROOT / output_dir
         output_dir = output_dir.resolve()
 
-        files = collect_files(ROOT, script_name, output_dir)
+        files = collect_files(plugin_root, script_name, output_dir)
         if not files:
             raise BuildError("no files matched the packaging rules")
 
@@ -543,7 +553,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             log("Skipping PHP syntax check (--no-lint).")
         else:
             log("Checking PHP syntax...")
-            checked = lint_php_files(ROOT, (path for path, _ in files))
+            checked = lint_php_files(plugin_root, (path for path, _ in files))
             if checked:
                 log(f"Checked {checked} PHP file(s).")
 
@@ -554,7 +564,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not args.quiet:
             print()
             print(f"  Plugin:  {info.name} {info.version}")
-            print(f"  Version: header, OWP_VERSION, Stable tag, changelog agree")
+            print(f"  Version: header, version constant, Stable tag, changelog agree")
             print(f"  Entries: {entry_count} (all byte-identical to the working tree)")
             print(f"  Size:    {format_size(zip_path.stat().st_size)}")
             print(f"  Output:  {zip_path}")

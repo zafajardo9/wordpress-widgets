@@ -1,21 +1,39 @@
-# Omni Widget Pack for Elementor
+# Omni WordPress Plugins
+
+This repository ships three independently installable WordPress plugins.
+
+| Plugin | Source | Release ZIP |
+| --- | --- | --- |
+| Omni Widget Pack for Elementor | [plugins/omni-widget-pack](plugins/omni-widget-pack) | `dist/omni-widget-pack.zip` |
+| Omni File Manager | [plugins/omni-file-manager](plugins/omni-file-manager) | `dist/omni-file-manager.zip` |
+| Omni Fonts | [plugins/omni-fonts](plugins/omni-fonts) | `dist/omni-fonts.zip` |
+
+Build the packages from the repository root.
+
+```sh
+python build.py omni-widget-pack
+python build.py omni-file-manager
+python build.py omni-fonts
+```
+
+Upload each ZIP through **Plugins ? Add New Plugin ? Upload Plugin**. For local
+development, link or copy the individual folders from `plugins/` into
+`wp-content/plugins/`.
+
+**File Manager** appears in the main WordPress admin sidebar. See its
+[plugin README](plugins/omni-file-manager/readme.txt) for write access,
+supported text formats, and export limits.
+
+**Omni Fonts** appears under Appearance. Register fonts from the WordPress Media
+Library for Elementor and the block editor, or choose site-wide font defaults.
+
+## Omni Widget Pack for Elementor
 
 **One plugin. Many widgets.**
 
 A WordPress plugin that ships a growing pack of custom **Elementor widgets** — reusable
 components and elements you can drop into any site instead of rebuilding the same
 sections page after page.
-
-> This repository is a **plugin**, not a theme, even though the folder is named
-> `wordpress-widget-theme`. The thing being built is an Elementor add-on.
-
----
-
-## Project goal
-
-Build and maintain **one** WordPress plugin that registers **many** custom Elementor
-widgets. The plugin is the product; widgets are added to it over time instead of being
-shipped as separate plugins or copy-pasted between themes.
 
 The widgets appear in the **Omni Widget Pack** category in Elementor. They share a
 stylesheet with the brand tokens and expose Elementor controls for content and
@@ -30,7 +48,7 @@ typography.
 
 ## Installation
 
-1. Copy or clone this repository into `wp-content/plugins/omni-widget-pack`.
+1. Copy `plugins/omni-widget-pack` into `wp-content/plugins/`.
 2. Activate **Elementor**.
 3. Activate **Omni Widget Pack for Elementor**.
 
@@ -39,11 +57,11 @@ For distribution, run `python3 build.py` to produce an upload-ready ZIP (see
 
 ## Building a distributable ZIP
 
-For every updated plugin build, bump the version in the plugin header and
-`OWP_VERSION` in `omni-widget-pack.php`, update the stable tag and changelog
-in `readme.txt`, then rebuild the ZIP.
+For each updated plugin, bump the plugin header and its version constant
+(`OWP_VERSION` or `OFM_VERSION`), update the stable tag and changelog in its
+`readme.txt`, then rebuild its ZIP.
 
-`build.py` turns this repository into a WordPress-ready ZIP using only the Python
+`build.py` packages one plugin directory into a WordPress-ready ZIP using only the Python
 standard library.
 
 ```bash
@@ -57,7 +75,7 @@ Upload Plugin** expects.
 
 | Option | Description |
 | --- | --- |
-| `-o DIR`, `--output-dir DIR` | Write the archive elsewhere (relative paths resolve from the plugin root). |
+| `-o DIR`, `--output-dir DIR` | Write the archive elsewhere (relative paths resolve from the repository root). |
 | `--no-lint` | Skip the PHP syntax check. |
 | `-q`, `--quiet` | Print only errors. |
 
@@ -70,7 +88,7 @@ error, so a bad archive is never written.
 | --- | --- | --- |
 | 1 | **One stable archive name:** `<slug>.zip`, never a version suffix. | `omni-widget-pack-0.2.33.zip` vs `-0.2.34.zip` confusion at upload time. |
 | 2 | **One top-level folder** inside the archive, named `<slug>/`. | WordPress rejecting the upload or unpacking into a stray directory. |
-| 3 | **Version agreement:** the header `Version:`, `OWP_VERSION`, `readme.txt` `Stable tag`, and the newest changelog entry all carry the same number. | A stale constant shipping stale cache-busting keys, or a readme contradicting the plugin. |
+| 3 | **Version agreement:** the header `Version:`, plugin version constant, `readme.txt` `Stable tag`, and the newest changelog entry all carry the same number. | A stale constant shipping stale cache-busting keys, or a readme contradicting the plugin. |
 | 4 | **No development files:** `.git`, `dist`, `node_modules`, `vendor`, `build.py`, `concepts_brief.md`, archives, logs, backups, `.gitkeep`, `.DS_Store`. | Shipping the repo's history, an old ZIP, or a 20 MB `concepts_brief.md`. |
 | 5 | **Every entry is byte-identical to its source file.** The finished archive is re-opened and each entry compared with the working tree. | A stale copy hiding inside an otherwise correct archive. |
 | 6 | **Reproducible output:** sorted entries, fixed `1980-01-01` timestamps, fixed `0644` file mode, deflate level 9, no host-specific metadata. | Two builds of the same tree producing different bytes, so a hash can't identify a release. |
@@ -104,6 +122,22 @@ Open `demo.html` in a browser from the plugin folder to see sample content for t
 widgets. In WordPress, open **Omni Widgets** in the admin sidebar to see which widgets
 are available in Elementor and open the same demo.
 
+## Vertical Tabs
+
+Add **Vertical Tabs** from the Omni Widget Pack category in Elementor. When a
+tab uses **Show tab content**, select it on the canvas and drop Elementor
+widgets into its container. Each tab has a shareable URL fragment. Set
+**Tab anchor / CSS ID** to a unique value like `registration`, then link to
+`#registration` on the page or `/services/#registration` from another page.
+Choose **Open a page** and enter a **Page URL** to make an item navigate to a
+different page or section. Link items remain editable as tabs in Elementor.
+
+Under **Content > FilePino Layout**, select **Article Tabs** for the rounded
+navigation panel or **Image Deck** for the sliding image stage and floating
+content box. In Image Deck, choose an **Image Deck photo** for each content
+tab. Use **Style > FilePino Colors** to set navigation, tab state, focus,
+and deck colors. Both layouts are interactive in the widget demo.
+
 ## Current widgets
 
 | Widget | Slug | Description |
@@ -124,6 +158,7 @@ are available in Elementor and open the same demo.
 | Service Wheel | `owp-service-wheel` | Interactive puzzle wheel with individual rich-text service panels. |
 | Feature Card | `owp-feature-card` | Icon, title, and description with a bottom divider. |
 | Animated Highlight Text | `owp-highlight-text` | Rich text with animated highlights, configurable color and timing, and a selectable HTML element. |
+| Number Counter | `owp-counter` | Counts from a starting to an ending number when scrolled into view; the final number is always in the page HTML for search engines. |
 | Accordion / FAQ | `owp-accordion` | Single or multiple expansion and optional FAQ JSON-LD. |
 | Our Team Carousel | `owp-team-carousel` | Selectable team cards with a featured portrait and rich-text profile. |
 | Office Hours | `owp-office-hours` | Response commitment with editable hours and time zone. |
@@ -297,7 +332,6 @@ their saved content.
 ## Project structure
 
 ```text
-build.py                       Validates the plugin and packages dist/<slug>.zip
 omni-widget-pack.php           Plugin header, constants, namespace autoloader
 includes/
   Plugin.php                   Bootstrap, Elementor hooks, widget registry, requirements notice

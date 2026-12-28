@@ -1,0 +1,11 @@
+.omf { max-width: 960px; }
+.omf section { margin-top: 20px; padding: 24px; background: white; border: 1px solid #c3c4c7; border-radius: 6px; }
+.omf section h2 { margin-top: 0; }
+.omf .omf-row, .omf .omf-face { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+.omf label { display: grid; gap: 6px; font-weight: 600; }
+.omf label:first-child { flex: 1; min-width: 0; }
+.omf input, .omf select { width: 100%; font-weight: 400; }
+.omf .omf-face { align-items: center; justify-content: space-between; border-top: 1px solid #ddd; padding-top: 18px; overflow-wrap: anywhere; }
+.omf .omf-face p { margin: 6px 0; font-size: 23px; line-height: 1.4; }
+#omf-file { margin-inline-start: 8px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .omf .omf-row label { flex: 1 1 100%; } }

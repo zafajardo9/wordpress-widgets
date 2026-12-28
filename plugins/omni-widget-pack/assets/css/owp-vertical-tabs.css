@@ -1,0 +1,393 @@
+.elementor-widget-n-tabs.owp-vertical-tabs {
+	--n-tabs-direction: row;
+	--n-tabs-heading-direction: column;
+	--n-tabs-heading-width: 35%;
+	--n-tabs-heading-wrap: nowrap;
+	--n-tabs-heading-justify-content: flex-start;
+	--n-tabs-title-width: 100%;
+	--n-tabs-title-justify-content: flex-start;
+	--n-tabs-title-text-align: start;
+	--n-tabs-title-gap: 20px;
+	--n-tabs-gap: 32px;
+	--n-tabs-title-color: var(--owp-tabs-text-normal, #555);
+	--n-tabs-title-color-hover: var(--owp-tabs-text-hover, #168fca);
+	--n-tabs-title-color-active: var(--owp-tabs-text-active, #4b3500);
+	--n-tabs-title-background-color: var(--owp-tabs-bg-normal, transparent);
+	--n-tabs-title-background-color-hover: var(--owp-tabs-bg-hover, #e7f0f7);
+	--n-tabs-title-background-color-active: var(--owp-tabs-bg-active, #ffc000);
+	--n-tabs-icon-color: var(--owp-tabs-icon-normal, #6a7278);
+	--n-tabs-icon-color-hover: var(--owp-tabs-icon-hover, currentColor);
+	--n-tabs-icon-color-active: var(--owp-tabs-icon-active, currentColor);
+	--n-tabs-title-border-radius: 8px;
+	--n-tabs-default-padding-block: 18px;
+	--n-tabs-default-padding-inline: 24px;
+	--n-tabs-title-font-size: 16px;
+}
+
+.owp-vertical-tabs > .e-n-tabs,
+.owp-vertical-tabs > .elementor-widget-container > .e-n-tabs {
+	align-items: flex-start;
+	scroll-margin-top: var(--owp-tabs-scroll-offset, 100px);
+}
+
+.owp-vertical-tabs > .e-n-tabs > .e-n-tabs-heading,
+.owp-vertical-tabs > .elementor-widget-container > .e-n-tabs > .e-n-tabs-heading {
+	padding: var(--owp-nav-padding, 24px);
+	border-radius: var(--owp-nav-radius, 16px);
+	background: var(--owp-tabs-navigation, #f3f8fc);
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > .e-n-tabs-heading > .e-n-tab-title {
+	min-width: 0;
+	max-width: 100%;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > .e-n-tabs-heading > .e-n-tab-title:focus-visible {
+	outline: 2px solid var(--owp-tabs-focus, #1267ae);
+	outline-offset: 2px;
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > [role="navigation"] > .e-n-tab-title:not([aria-current]) {
+	background: var(--n-tabs-title-background-color);
+	color: var(--n-tabs-title-color);
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > [role="navigation"] > .e-n-tab-title:not([aria-current]):hover {
+	background: var(--n-tabs-title-background-color-hover);
+	color: var(--n-tabs-title-color-hover);
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > .e-n-tabs-heading > [aria-current] {
+	background: var(--n-tabs-title-background-color-active);
+	color: var(--n-tabs-title-color-active);
+}
+
+/* Elementor only applies its SVG fill rule to aria-selected tabs. */
+.owp-vertical-tabs [data-owp-vertical-tabs] > [role="navigation"] > [aria-current] .e-n-tab-icon svg {
+	fill: var(--n-tabs-icon-color-active);
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > [role="navigation"] > :not([aria-current]) .e-n-tab-icon > :nth-child(2),
+.owp-vertical-tabs [data-owp-vertical-tabs] > [role="navigation"] > [aria-current] .e-n-tab-icon > :first-child:not(:only-child) {
+	display: none;
+}
+
+.owp-vertical-tabs [data-owp-vertical-tabs] > .e-n-tabs-content {
+	flex: 1 1 0;
+	min-width: 0;
+	width: 100%;
+}
+
+.owp-vertical-tabs__panel {
+	width: 100%;
+	scroll-margin-top: var(--owp-tabs-scroll-offset, 100px);
+}
+
+.owp-vertical-tabs__panel[hidden] {
+	display: none !important;
+}
+
+@media (max-width: 767px) {
+	.owp-vertical-tabs > .e-n-tabs,
+	.owp-vertical-tabs > .elementor-widget-container > .e-n-tabs {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.owp-vertical-tabs > .e-n-tabs > .e-n-tabs-heading,
+	.owp-vertical-tabs > .elementor-widget-container > .e-n-tabs > .e-n-tabs-heading {
+		width: 100%;
+		flex-basis: auto;
+	}
+
+	.owp-vertical-tabs [data-owp-vertical-tabs] > .e-n-tabs-content {
+		flex-basis: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.elementor-widget-n-tabs.owp-vertical-tabs { --n-tabs-title-transition: 0s; }
+}
+
+/* Standalone demo and Elementor use the same tab and panel styles. */
+.owp-vertical-tabs :is(.e-n-tabs, .e-n-tabs-heading, .e-n-tab-title) { box-sizing: border-box; }
+.owp-vertical-tabs > .e-n-tabs {
+	display: flex;
+	flex-direction: var(--n-tabs-direction);
+	gap: var(--n-tabs-gap);
+}
+.owp-vertical-tabs > .e-n-tabs > .e-n-tabs-heading {
+	display: flex;
+	flex-direction: var(--n-tabs-heading-direction);
+	width: var(--n-tabs-heading-width);
+	flex-shrink: 0;
+	gap: var(--n-tabs-title-gap);
+}
+.owp-vertical-tabs :is(.e-n-tabs-heading) > .e-n-tab-title {
+	display: flex;
+	align-items: center;
+	justify-content: var(--n-tabs-title-justify-content);
+	gap: var(--owp-nav-icon-gap, 14px);
+	width: 100%;
+	padding: var(--n-tabs-title-padding-block-start, var(--n-tabs-default-padding-block))
+		var(--n-tabs-title-padding-inline-end, var(--n-tabs-default-padding-inline))
+		var(--n-tabs-title-padding-block-end, var(--n-tabs-default-padding-block))
+		var(--n-tabs-title-padding-inline-start, var(--n-tabs-default-padding-inline));
+	border-radius: var(--n-tabs-title-border-radius);
+	font-size: var(--n-tabs-title-font-size, 16px);
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: start;
+}
+.owp-vertical-tabs :is(.e-n-tabs-heading) > .e-n-tab-title:is([aria-selected="true"], [aria-current]) {
+	background: var(--n-tabs-title-background-color-active);
+	color: var(--n-tabs-title-color-active);
+}
+.owp-vertical-tabs :is(.e-n-tabs-heading) > .e-n-tab-title:not([aria-current], [aria-selected="true"]) {
+	background: var(--n-tabs-title-background-color);
+	color: var(--n-tabs-title-color);
+}
+.owp-vertical-tabs :is(.e-n-tabs-heading) > .e-n-tab-title:not([aria-current], [aria-selected="true"]):hover {
+	background: var(--n-tabs-title-background-color-hover);
+	color: var(--n-tabs-title-color-hover);
+}
+.owp-vertical-tabs--article .e-n-tab-title { text-transform: uppercase; }
+.owp-vertical-tabs .e-n-tab-icon { flex: none; color: var(--n-tabs-icon-color); }
+.owp-vertical-tabs .e-n-tab-title:hover .e-n-tab-icon { color: var(--n-tabs-icon-color-hover); }
+.owp-vertical-tabs .e-n-tab-title:is([aria-selected="true"], [aria-current]) .e-n-tab-icon {
+	color: var(--n-tabs-icon-color-active);
+}
+
+.elementor-widget-n-tabs.owp-vertical-tabs--deck {
+	--n-tabs-title-gap: 0px;
+	--n-tabs-gap: 48px;
+	--n-tabs-default-padding-block: 16px;
+	--n-tabs-default-padding-inline: 18px;
+	--n-tabs-title-font-size: 15px;
+	--n-tabs-title-border-radius: 12px;
+	--n-tabs-title-color: var(--owp-tabs-text-normal, #20242a);
+	--n-tabs-title-color-hover: var(--owp-tabs-text-hover, #20242a);
+	--n-tabs-title-color-active: var(--owp-tabs-text-active, #20242a);
+	--n-tabs-title-background-color-hover: var(--owp-tabs-bg-hover, #f2f3f4);
+	--n-tabs-title-background-color-active: var(--owp-tabs-bg-active, transparent);
+}
+
+.owp-vertical-tabs--deck > .e-n-tabs,
+.owp-vertical-tabs--deck > .elementor-widget-container > .e-n-tabs {
+	display: grid;
+	grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+	grid-template-rows: 1fr 1fr;
+	gap: 0 var(--n-tabs-gap);
+	align-items: end;
+}
+
+.owp-vertical-tabs--deck .owp-vertical-tabs__intro {
+	grid-area: 1 / 1;
+	color: var(--owp-tabs-intro, #20242a);
+}
+.owp-vertical-tabs__intro > span { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+.owp-vertical-tabs__intro > h2 {
+	margin: 0 0 16px;
+	font: inherit;
+	font-size: clamp(28px, 3.2vw, 42px);
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -.02em;
+	color: inherit;
+}
+.owp-vertical-tabs__intro > p { margin: 0; font-size: 16px; line-height: 1.6; }
+
+.owp-vertical-tabs--deck > .e-n-tabs > .e-n-tabs-heading,
+.owp-vertical-tabs--deck > .elementor-widget-container > .e-n-tabs > .e-n-tabs-heading {
+	grid-area: 2 / 1;
+	align-self: start;
+	width: 100%;
+	padding: var(--owp-nav-padding, 0);
+	margin-top: 32px;
+	gap: var(--n-tabs-title-gap);
+	background: var(--owp-tabs-navigation, transparent);
+}
+.owp-vertical-tabs--deck .e-n-tab-title { border: 1px solid transparent; font-weight: 500; }
+.owp-vertical-tabs--deck .e-n-tab-title:is([aria-selected="true"], [aria-current]) {
+	border-color: var(--owp-tabs-border-active, #999);
+}
+.owp-vertical-tabs--deck > .e-n-tabs > .e-n-tabs-content,
+.owp-vertical-tabs--deck > .elementor-widget-container > .e-n-tabs > .e-n-tabs-content {
+	position: relative;
+	display: grid;
+	grid-area: 1 / 2 / span 2;
+	align-self: stretch;
+	align-items: center;
+	min-width: 0;
+	min-height: var(--owp-tabs-deck-height, 560px);
+	border-radius: 24px;
+	isolation: isolate;
+	background: var(--owp-tabs-stage, #16181d);
+}
+
+.owp-vertical-tabs__stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+.owp-vertical-tabs__track {
+	height: 100%;
+	transform: translateY(calc(var(--owp-tabs-slide, 0) * -100%));
+	transition: transform 700ms cubic-bezier(.22, .61, .36, 1);
+}
+.owp-vertical-tabs__image { height: 100%; background: var(--owp-tabs-stage, #16181d); }
+.owp-vertical-tabs__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.owp-vertical-tabs__stage::after {
+	position: absolute;
+	inset: 0;
+	background: var(--owp-tabs-scrim, rgba(6, 7, 10, .7));
+	mask-image: linear-gradient(to top, #000 0%, transparent 78%);
+	content: "";
+}
+.owp-vertical-tabs--deck .owp-vertical-tabs__panel { position: relative; padding: 26px; box-sizing: border-box; }
+.owp-vertical-tabs__card,
+.owp-vertical-tabs--deck .e-n-tabs-content > .e-con.e-active {
+	box-sizing: border-box;
+	width: 78%;
+	max-width: 100%;
+	margin-inline: auto;
+	padding: 22px 24px;
+	border-radius: 16px;
+	background: var(--owp-tabs-card, rgba(12, 13, 16, .86));
+	color: var(--owp-tabs-card-text, #fff);
+	box-shadow: 0 18px 44px rgb(0 0 0 / 38%);
+	backdrop-filter: blur(10px);
+}
+.owp-vertical-tabs__card { animation: owp-tabs-card-in 450ms ease both; }
+.owp-vertical-tabs__card :where(h2, h3, h4, p) { color: inherit; }
+.owp-vertical-tabs__card > :first-child { margin-top: 0; }
+.owp-vertical-tabs__card > :last-child { margin-bottom: 0; }
+@keyframes owp-tabs-card-in {
+	from { opacity: 0; transform: translateY(22px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 1024px) {
+	.owp-vertical-tabs--deck { --owp-tabs-deck-height: 460px; }
+	.owp-vertical-tabs--deck > .e-n-tabs,
+	.owp-vertical-tabs--deck > .elementor-widget-container > .e-n-tabs { display: flex; flex-direction: column; align-items: stretch; }
+	.owp-vertical-tabs--deck > .e-n-tabs > .e-n-tabs-content,
+	.owp-vertical-tabs--deck > .elementor-widget-container > .e-n-tabs > .e-n-tabs-content { margin-top: 24px; flex-basis: auto; }
+}
+@media (max-width: 767px) {
+	.owp-vertical-tabs > .e-n-tabs { flex-direction: column; }
+	.owp-vertical-tabs > .e-n-tabs > .e-n-tabs-heading { width: 100%; }
+	.owp-vertical-tabs--deck { --owp-tabs-deck-height: 380px; }
+	.owp-vertical-tabs--deck .owp-vertical-tabs__panel { padding: 16px; }
+	.owp-vertical-tabs__card { width: 100%; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.owp-vertical-tabs__track { transition: none; }
+	.owp-vertical-tabs__card { animation: none; }
+}
+
+/* The hero spans all tracks. Only the lower row has outer gutters. */
+.elementor-widget-n-tabs.owp-vertical-tabs--hero {
+	--owp-row-size: min(100%, var(--owp-row-width, 90.5%));
+	--owp-edge: calc((100% - var(--owp-row-size)) / 2);
+	--owp-menu-size: min(var(--owp-menu-width, calc(var(--owp-row-size) * .412)), calc(var(--owp-row-size) * .6));
+	--owp-column-gap: min(var(--n-tabs-gap), calc(var(--owp-row-size) * .1));
+	--owp-left-columns: var(--owp-edge) var(--owp-menu-size) var(--owp-column-gap) minmax(0, 1fr) var(--owp-edge);
+	--owp-right-columns: var(--owp-edge) minmax(0, 1fr) var(--owp-column-gap) var(--owp-menu-size) var(--owp-edge);
+	--owp-stacked-columns: var(--owp-edge) minmax(0, 1fr) var(--owp-edge);
+	--n-tabs-gap: 2.5%;
+	--n-tabs-title-gap: 12px;
+	--n-tabs-default-padding-block: 9px;
+	--n-tabs-default-padding-inline: 16px;
+	--n-tabs-title-font-size: 14px;
+	--n-tabs-title-border-radius: 4px;
+	--n-tabs-title-color-active: var(--owp-tabs-text-active, #fff);
+	--n-tabs-icon-color: var(--owp-tabs-icon-normal, #999);
+	--n-tabs-icon-color-active: var(--owp-tabs-icon-active, #fff);
+}
+
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs {
+	display: grid;
+	width: 100%;
+	grid-template-columns: var(--owp-columns, var(--owp-left-columns));
+	grid-template-areas: var(--owp-areas, "hero hero hero hero hero" ". menu . body .");
+	align-items: start;
+	column-gap: 0;
+	row-gap: var(--owp-hero-gap, clamp(24px, 4.6vw, 64px));
+}
+
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-heading {
+	grid-area: menu;
+	width: 100%;
+	min-width: 0;
+	display: flex;
+	flex-direction: var(--owp-menu-axis, column);
+	flex-wrap: wrap;
+	gap: var(--n-tabs-title-gap);
+	padding: var(--owp-nav-padding, 16px);
+	border-radius: var(--owp-nav-radius, 10px);
+}
+
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-heading > .e-n-tab-title {
+	width: var(--owp-item-width, 100%);
+	max-width: 100%;
+	text-transform: uppercase;
+	font-weight: 400;
+	gap: var(--owp-nav-icon-gap, 12px);
+}
+
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-heading > .e-n-tab-title:is([aria-selected="true"], [aria-current]) {
+	font-weight: 700;
+}
+
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content,
+:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) {
+	display: contents;
+}
+
+/* Keep an older tab intact unless it starts with two actual containers.
+   Avoid :nth-child(n of S): minifiers such as LiteSpeed strip its space and
+   the browser then drops the whole rule.
+   The editor places the active tab directly in the content wrapper. */
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con) {
+	grid-area: body;
+	min-width: 0;
+}
+
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con):has(> .e-con-inner > .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)),
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con):has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)),
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con) > .e-con-inner:has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) {
+	display: contents;
+}
+
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con):has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .elementor-element,
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con) > .e-con-inner:has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .elementor-element {
+	grid-column: body;
+	min-width: 0;
+	max-width: 100%;
+}
+
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con):has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .e-con.elementor-element:not(.elementor-element ~ *),
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con) > .e-con-inner:has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .e-con.elementor-element:not(.elementor-element ~ *) {
+	grid-area: hero;
+	justify-self: center;
+	width: min(100%, var(--owp-banner-width, 100%));
+}
+
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con):has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .elementor-element ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *),
+:is(:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .e-con.e-active, :is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs > .e-n-tabs-content > .owp-vertical-tabs__panel:not([hidden]) > .e-con) > .e-con-inner:has(> .e-con.elementor-element:not(.elementor-element ~ *) ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *)) > .elementor-element ~ .e-con.elementor-element:not(.elementor-element ~ .elementor-element ~ *) {
+	grid-area: body;
+}
+
+@media (max-width: 767px) {
+	:is(.owp-vertical-tabs--hero, .owp-vertical-tabs--hero > .elementor-widget-container) > .e-n-tabs {
+		grid-template-columns: var(--owp-stacked-columns);
+		grid-template-areas: var(--owp-mobile-areas, "hero hero hero" ". menu ." ". body .");
+		row-gap: var(--owp-hero-gap, 20px);
+	}
+}
