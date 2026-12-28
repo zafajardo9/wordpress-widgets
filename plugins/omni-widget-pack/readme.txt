@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.68
+Stable tag: 0.2.69
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,7 +114,24 @@ Services page. Publish, then right-click the tab on the public page and copy its
 link address. Paste the entire URL into a Custom Link in your WordPress menu.
 If it contains #, check for duplicate slugs, existing child pages or plain permalinks.
 
+= How do I build the Category Panel dropdown? =
+
+In the Navigation Bar widget, set Desktop Submenu to Category Panel. Then go to
+Appearance > Menus and nest the items in three levels:
+
+* Services (menu item)
+* -- Business Formation (category, left column)
+* ---- SEC Registration (link, right column)
+
+Categories can link to a page, or use # as the URL of a Custom Link if they should only
+open their links. Menu items with only two levels show a single list. Colors, width and
+corner radius are under Style > Category Panel.
+
 == Changelog ==
+
+= 0.2.69 =
+* Navigation Bar: new Category Panel option for Desktop Submenu. Categories are listed on the left and hovering one shows its links on the right. Uses a three-level WordPress menu; phones and tablets keep the drawer.
+* Navigation Bar: style controls for the Category Panel colors, width and corner radius, and a separate Desktop Submenu typography setting.
 
 = 0.2.68 =
 * Smaller download: unused draft hero images are no longer included in the package.

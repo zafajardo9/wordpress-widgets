@@ -962,6 +962,196 @@ a.owp-action--icon {
 	}
 }
 
+/* Category Panel: categories on the left, the open category's links on the right.
+   Dropdowns without a third menu level stay a single list under their own link. */
+.owp-navbar--categories {
+	--owp-category-row: 3.1875rem;
+}
+
+@container owp-navbar (width > 1024px) {
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li {
+		background: linear-gradient(var(--owp-category-accent, #ffc61a), var(--owp-category-accent, #ffc61a)) no-repeat 0 100% / 0 3px;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li:has(> .owp-navbar__submenu-toggle[aria-expanded="true"]) {
+		background-size: 100% 3px;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li:has(> .owp-navbar__submenu-toggle:not([hidden])) > .owp-nav-link {
+		padding-inline-end: 0.25rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .owp-navbar__submenu-toggle:not([hidden]) {
+		width: 1.75rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .owp-navbar__submenu-toggle::after {
+		width: 0;
+		height: 0;
+		border: solid transparent;
+		border-width: 6px 6px 0;
+		border-top-color: currentColor;
+		transform: none;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu {
+		padding: 1.25rem;
+		border: 0;
+		border-radius: var(--owp-category-radius, 26px);
+		background: var(--owp-category-background, rgb(255 255 255 / 90%));
+		color: var(--owp-category-text, var(--owp-muted));
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
+
+	/* Single list. */
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li:has(> .sub-menu):not(:has(> .sub-menu > li > .sub-menu)) {
+		position: relative !important;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:not(:has(> li > .sub-menu)) {
+		inset: calc(100% + 0.5rem) auto auto 0 !important;
+		width: max-content !important;
+		min-width: 14rem;
+		max-width: 24rem;
+		grid-template-columns: minmax(0, 1fr) !important;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li:nth-last-child(-n + 2) > .sub-menu:not(:has(> li > .sub-menu)) {
+		inset-inline: auto 0 !important;
+	}
+
+	/* Two columns. The script sets the height, because the links are out of flow. */
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) {
+		--owp-category-max-height: min(40rem, 75vh);
+		width: min(var(--owp-category-width, 846px), calc(100% - 2rem)) !important;
+		min-height: min(var(--owp-category-height, 24rem), var(--owp-category-max-height));
+		max-height: var(--owp-category-max-height);
+		padding: 1.875rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li:has(> .owp-navbar__submenu-toggle[aria-expanded="true"]) > .sub-menu:has(> li > .sub-menu),
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu:not(.owp-navbar__wordpress-menu--enhanced) > li:is(:hover, :focus-within) > .sub-menu:has(> li > .sub-menu) {
+		display: block !important;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu)::after {
+		position: absolute;
+		inset-block: 2.25rem;
+		inset-inline-start: 54.5%;
+		width: 1px;
+		background: var(--owp-category-accent, #ffc61a);
+		content: "";
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li {
+		position: static;
+		box-sizing: border-box;
+		width: 51.75%;
+		min-height: var(--owp-category-row);
+		border-radius: 0.5rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li + li {
+		margin-block-start: 0.375rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu .owp-nav-link {
+		min-height: var(--owp-category-row);
+		box-sizing: border-box;
+		padding: 0.625rem 1.375rem;
+		font-size: 1rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:has(> .owp-navbar__submenu-toggle[aria-expanded="true"]),
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:not(:has(> .sub-menu)):is(:hover, :focus-within),
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:not(:has(> li > .sub-menu)) > li:is(:hover, :focus-within) {
+		border-radius: 0.5rem;
+		background: var(--owp-category-accent, #ffc61a);
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:has(> .owp-navbar__submenu-toggle[aria-expanded="true"]) > :is(.owp-nav-link, .owp-navbar__submenu-toggle),
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:not(:has(> .sub-menu)):is(:hover, :focus-within) > .owp-nav-link,
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:not(:has(> li > .sub-menu)) > li:is(:hover, :focus-within) > .owp-nav-link {
+		color: var(--owp-category-active-text, var(--owp-white));
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:has(> .sub-menu) > .owp-nav-link {
+		padding-inline-end: 0;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .owp-navbar__submenu-toggle:not([hidden]) {
+		width: 1.625rem;
+		height: var(--owp-category-row);
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .owp-navbar__submenu-toggle::after {
+		width: 0;
+		height: 0;
+		border: solid transparent;
+		border-block-width: 6px;
+		border-inline-width: 6px 0;
+		border-inline-start-color: currentColor;
+		transform: none;
+		opacity: 0;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .owp-navbar__submenu-toggle:is([aria-expanded="true"], :focus-visible)::after {
+		opacity: 1;
+	}
+
+	/* Stays laid out while hidden so the panel can fit the longest category. */
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 54.5% 0;
+		box-sizing: border-box;
+		display: block;
+		padding: 1.875rem 1.5rem;
+		text-align: center;
+		visibility: hidden;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li:has(> .owp-navbar__submenu-toggle[aria-expanded="true"]) > .sub-menu,
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu:not(.owp-navbar__wordpress-menu--enhanced) > li > .sub-menu > li:is(:hover, :focus-within) > .sub-menu {
+		visibility: visible;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu li {
+		display: block;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu > li + li {
+		margin-block-start: 0.375rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu .owp-nav-link {
+		justify-content: center;
+		padding-inline: 0.5rem;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu .owp-nav-link:is(:hover, :focus-visible) {
+		color: var(--owp-category-link-hover, var(--owp-category-accent, #ffc61a));
+	}
+
+	/* A fourth menu level is always listed under its parent link. */
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu .sub-menu {
+		display: block;
+		padding: 0;
+	}
+
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu:has(> li > .sub-menu) > li > .sub-menu .owp-navbar__submenu-toggle:not([hidden]) {
+		display: none;
+	}
+}
+
+/* No hover to reveal the arrow on touch screens. */
+@media (hover: none) {
+	.owp-navbar--mega.owp-navbar--categories .owp-navbar__desktop .sub-menu > li > .owp-navbar__submenu-toggle::after {
+		opacity: 1 !important;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.owp-navbar--mega .owp-navbar__desktop .owp-navbar__submenu-toggle::after {
 		transition: transform 160ms ease-out;

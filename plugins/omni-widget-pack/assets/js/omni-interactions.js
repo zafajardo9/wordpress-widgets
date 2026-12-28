@@ -1,5 +1,7 @@
 (function () {
 	const hoverOpened = new WeakSet();
+	const categoryPanel = '.owp-navbar--categories .owp-navbar__desktop > .owp-navbar__wordpress-menu > li > .sub-menu';
+	const categoryToggle = `${categoryPanel} > li > .owp-navbar__submenu-toggle`;
 	let layoutFrame = 0;
 	const navbarResize = 'ResizeObserver' in window ? new ResizeObserver(scheduleNavbarLayout) : null;
 	const navbarEditor = new MutationObserver(scheduleNavbarLayout);
@@ -55,12 +57,36 @@
 				}
 			}
 		});
+		document.querySelectorAll(categoryPanel).forEach(fitCategoryPanel);
 		document.querySelectorAll('.owp-navbar__drawer[open]').forEach((drawer) => {
 			if (!drawer.closest('.owp-navbar').querySelector('.owp-navbar__open').getClientRects().length) {
 				drawer.close();
 				drawer.closest('.owp-navbar').querySelector('.owp-navbar__brand')?.focus({ preventScroll: true });
 			}
 		});
+	}
+
+	function openSubmenu(toggle) {
+		toggle.setAttribute('aria-expanded', 'true');
+		const panel = toggle.parentElement.querySelector(':scope > .sub-menu');
+		if (!panel?.matches(categoryPanel)) {
+			return;
+		}
+		// Start on the current page's category, or the first one with links.
+		const toggles = Array.from(panel.querySelectorAll(':scope > li > .owp-navbar__submenu-toggle'));
+		if (toggles.length && !toggles.some((item) => item.getAttribute('aria-expanded') === 'true')) {
+			const current = toggles.find((item) => item.parentElement.querySelector('[aria-current]'));
+			(current || toggles[0]).setAttribute('aria-expanded', 'true');
+		}
+		fitCategoryPanel(panel);
+	}
+
+	// Category links are out of flow, so size the panel to its longest category.
+	function fitCategoryPanel(panel) {
+		const heights = Array.from(panel.querySelectorAll(':scope > li > .sub-menu'), (links) => links.offsetHeight);
+		if (heights.some(Boolean)) {
+			panel.style.setProperty('--owp-category-height', `${Math.max(...heights)}px`);
+		}
 	}
 
 	window.addEventListener('scroll', scheduleNavbarLayout, { passive: true, capture: true });
@@ -110,8 +136,15 @@
 						toggle.setAttribute('aria-controls', submenu.id);
 						toggle.hidden = false;
 						if (menu.closest('.owp-navbar__desktop')) {
-							addSubmenuHover(menu, toggle, submenu);
+							if (!toggle.matches(categoryToggle)) {
+								addSubmenuHover(menu, toggle, submenu);
+							}
 						}
+					}
+				});
+				menu.querySelectorAll(':scope > li > .sub-menu').forEach((panel) => {
+					if (panel.matches(categoryPanel)) {
+						addCategoryHover(panel);
 					}
 				});
 				menu.classList.add('owp-navbar__wordpress-menu--enhanced');
@@ -138,7 +171,7 @@
 			if (toggle.getAttribute('aria-expanded') !== 'true' && (!menu.contains(focusedPanel) || item.contains(focusedPanel))) {
 				closeSubmenus(menu, item);
 				hoverOpened.add(toggle);
-				toggle.setAttribute('aria-expanded', 'true');
+				openSubmenu(toggle);
 			}
 		});
 		item.addEventListener('pointerleave', (event) => {
@@ -157,9 +190,34 @@
 		});
 	}
 
+	function addCategoryHover(panel) {
+		let switchTimer;
+		panel.querySelectorAll(':scope > li').forEach((item) => {
+			const toggle = item.querySelector(':scope > .owp-navbar__submenu-toggle');
+			item.addEventListener('pointerenter', (event) => {
+				window.clearTimeout(switchTimer);
+				if (event.pointerType !== 'mouse') {
+					return;
+				}
+				// A short delay lets the pointer cross other categories on its way to the links.
+				switchTimer = window.setTimeout(() => {
+					const focusedLinks = document.activeElement?.closest('.sub-menu');
+					if (focusedLinks !== panel && panel.contains(focusedLinks) && !item.contains(focusedLinks)) {
+						return;
+					}
+					closeSubmenus(panel, item);
+					toggle?.setAttribute('aria-expanded', 'true');
+				}, 120);
+			});
+			item.addEventListener('pointerleave', () => window.clearTimeout(switchTimer));
+		});
+	}
+
 	function closeSubmenus(scope, except = null) {
 		scope.querySelectorAll('.owp-navbar__submenu-toggle[aria-expanded="true"]').forEach((toggle) => {
-			if (!toggle.parentElement.contains(except)) {
+			// Clicking the empty part of a category panel keeps its open category.
+			const inPanel = toggle.matches(categoryToggle) && toggle.closest('.sub-menu') === except;
+			if (!toggle.parentElement.contains(except) && !inPanel) {
 				hoverOpened.delete(toggle);
 				toggle.setAttribute('aria-expanded', 'false');
 			}
@@ -269,9 +327,11 @@
 			|| placeholder?.parentElement.querySelector(':scope > .owp-navbar__submenu-toggle:not([hidden])');
 		if (submenuToggle) {
 			event.preventDefault();
-			const open = hoverOpened.delete(submenuToggle) || submenuToggle.getAttribute('aria-expanded') !== 'true';
+			// One category always stays open, so its toggle never closes it.
+			const open = hoverOpened.delete(submenuToggle) || submenuToggle.matches(categoryToggle)
+				|| submenuToggle.getAttribute('aria-expanded') !== 'true';
 			if (open) {
-				submenuToggle.setAttribute('aria-expanded', 'true');
+				openSubmenu(submenuToggle);
 			} else {
 				closeSubmenus(submenuToggle.parentElement);
 			}
@@ -349,7 +409,7 @@
 		const menu = event.target.closest('.owp-navbar__wordpress-menu');
 		for (let item = menu && event.target.closest('li'); item; item = item.parentElement.closest('li')) {
 			const toggle = item.querySelector(':scope > .owp-navbar__submenu-toggle[aria-expanded="true"]');
-			if (toggle) {
+			if (toggle && !toggle.matches(categoryToggle)) {
 				closeSubmenus(item);
 				toggle.focus();
 				event.preventDefault();
