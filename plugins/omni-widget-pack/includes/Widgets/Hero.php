@@ -121,6 +121,7 @@ final class Hero extends BaseWidget {
 	}
 
 	private function render_filepino( $settings, $tag ) {
+		$this->preload_hero_image( $settings );
 		$milestones = array();
 		if ( 'yes' === $settings['show_milestones'] ) {
 			foreach ( ServiceMilestones::filepino_labels() as $icon => $default_label ) {

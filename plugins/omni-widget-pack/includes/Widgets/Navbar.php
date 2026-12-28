@@ -380,6 +380,31 @@ final class Navbar extends BaseWidget {
 	}
 
 	/**
+	 * Largest logo box across every device setting, so a resized logo stays sharp.
+	 * Relative widths depend on the page, so WordPress keeps its own sizes for those.
+	 */
+	private function logo_slots( $settings ) {
+		$width = 180;
+		$height = 52;
+		foreach ( $settings as $key => $value ) {
+			if ( ! preg_match( '/^(logo_max_width|logo_height|scroll_logo_height)(_|$)/', $key, $match ) || ! is_array( $value ) || ! is_numeric( $value['size'] ?? '' ) ) {
+				continue;
+			}
+			$unit = $value['unit'] ?? 'px';
+			if ( ! in_array( $unit, array( 'px', 'rem' ), true ) ) {
+				return array();
+			}
+			$pixels = $value['size'] * ( 'rem' === $unit ? 20 : 1 );
+			if ( 'logo_max_width' === $match[1] ) {
+				$width = max( $width, $pixels );
+			} else {
+				$height = max( $height, $pixels );
+			}
+		}
+		return array( array( $width, 'px', $width / $height ) );
+	}
+
+	/**
 	 * Print the logo (or site name), plus the scrolled logo when one is set.
 	 * CSS swaps the two on .owp-navbar__slot--scrolled, the same hook the scrolled colors use.
 	 */
@@ -387,19 +412,20 @@ final class Navbar extends BaseWidget {
 		$has_image = static function ( $image ) {
 			return ! empty( $image['id'] ) || ! empty( $image['url'] );
 		};
+		$logo_args = array( 'loading' => 'eager', 'slots' => $this->logo_slots( $settings ) );
 		$swap = $sticky && $has_image( $settings['scroll_logo'] ?? array() );
 
 		if ( $swap ) {
 			echo '<span class="owp-navbar__logo owp-navbar__logo--top">';
 		}
 		if ( $has_image( $settings['logo'] ?? array() ) ) {
-			$this->image( $settings['logo'], 'full' );
+			$this->image( $settings['logo'], $logo_args );
 		} else {
 			echo esc_html( $brand );
 		}
 		if ( $swap ) {
 			echo '</span><span class="owp-navbar__logo owp-navbar__logo--scrolled">';
-			$this->image( $settings['scroll_logo'], 'full' );
+			$this->image( $settings['scroll_logo'], $logo_args );
 			echo '</span>';
 		}
 	}

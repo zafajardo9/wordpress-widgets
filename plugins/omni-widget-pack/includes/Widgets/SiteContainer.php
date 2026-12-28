@@ -177,7 +177,9 @@ class SiteContainer extends Widget_Nested_Base {
 		$classes = $this->get_shell_classes();
 		if ( $print_children ) {
 			$settings = $this->get_settings_for_display();
-			if ( ! empty( $settings['base_typography_font_family'] ) || ! empty( $settings['__globals__']['base_typography_typography'] ) ) {
+			// Match the preview when a previously selected custom font is disabled.
+			$custom_font = 'custom' === ( $settings['base_typography_typography'] ?? '' ) && ! empty( $settings['base_typography_font_family'] );
+			if ( $custom_font || ! empty( $settings['__globals__']['base_typography_typography'] ) ) {
 				$classes .= ' owp-container--base-font';
 			}
 			if ( ! empty( $settings['heading_font'] ) ) {

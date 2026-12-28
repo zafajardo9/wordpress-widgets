@@ -503,15 +503,24 @@ class VerticalTabs extends NestedTabs {
 		?>
 		<div class="owp-vertical-tabs__stage" aria-hidden="true">
 			<div class="owp-vertical-tabs__track">
-				<?php foreach ( $items as $item ) :
+				<?php $first = true;
+				foreach ( $items as $item ) :
 					if ( $item['link'] ) {
 						continue;
 					}
 					?>
 					<div class="owp-vertical-tabs__image">
-						<?php if ( ! empty( $item['image']['url'] ) ) : ?>
-							<img src="<?php echo esc_url( $item['image']['url'] ); ?>" alt="">
-						<?php endif; ?>
+						<?php
+						if ( ! empty( $item['image']['url'] ) ) {
+							echo \Omni\WidgetPack\Images::html( $item['image'], array(
+								'alt' => '',
+								'loading' => $first ? '' : 'lazy',
+								'fit' => 'cover',
+								'slots' => array( array( 100, 'vw', 390 / 560, '(max-width: 767px)' ), array( 75, 'vw', 900 / 560 ) ),
+							) );
+						}
+						$first = false;
+						?>
 					</div>
 				<?php endforeach; ?>
 			</div>

@@ -12,6 +12,7 @@ A monorepo of WordPress plugins. Each plugin lives in its own directory under
 | --- | --- | --- |
 | Omni Widget Pack for Elementor | `plugins/omni-widget-pack/` | `dist/omni-widget-pack.zip` |
 | Omni File Manager | `plugins/omni-file-manager/` | `dist/omni-file-manager.zip` |
+| Omni Image Quality | `plugins/omni-image-quality/` | `dist/omni-image-quality.zip` |
 
 The repo root is **not** a plugin. Do not add a plugin's files to the root, and do
 not treat `plugins/<slug>/` as the whole project.

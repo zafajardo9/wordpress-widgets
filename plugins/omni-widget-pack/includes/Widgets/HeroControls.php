@@ -10,6 +10,24 @@ trait HeroControls {
 		return '{{WRAPPER}} > .owp-filepino-hero-shell, {{WRAPPER}} > .elementor-widget-container > .owp-filepino-hero-shell';
 	}
 
+	/**
+	 * CSS backgrounds are found late, so tell the browser about the hero image early.
+	 * A separate mobile image is picked by container width, which preload cannot match.
+	 */
+	protected function preload_hero_image( $settings ) {
+		static $done = false;
+		if ( $done || ! empty( $settings['hero_mobile_background']['url'] ) || \Elementor\Plugin::$instance->editor->is_edit_mode() || \Elementor\Plugin::$instance->preview->is_preview_mode() ) {
+			return;
+		}
+		$done = true;
+		$image = $settings['hero_background'] ?? array();
+		$url = empty( $image['id'] ) ? ( $image['url'] ?? '' ) : wp_get_attachment_image_url( absint( $image['id'] ), 'full' );
+		printf(
+			'<link rel="preload" as="image" href="%s" fetchpriority="high">',
+			esc_url( $url ?: OWP_URL . 'assets/images/hero/skyline.webp' )
+		);
+	}
+
 	protected function register_hero_image_controls() {
 		$shell = $this->hero_shell_selector();
 		$this->add_control( 'hero_background', array(

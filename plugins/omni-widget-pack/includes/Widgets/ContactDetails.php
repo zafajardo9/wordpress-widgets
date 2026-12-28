@@ -95,7 +95,7 @@ final class ContactDetails extends BaseWidget {
 			<?php foreach ( $settings['rows'] as $row ) : ?>
 				<li class="owp-contact-details__row">
 					<?php if ( ! empty( $row['icon']['id'] ) || ! empty( $row['icon']['url'] ) ) : ?>
-						<span class="owp-contact-details__icon" aria-hidden="true"><?php $this->image( $row['icon'], 'thumbnail' ); ?></span>
+						<span class="owp-contact-details__icon" aria-hidden="true"><?php $this->image( $row['icon'], array( 'slots' => array( array( 48, 'px', 1 ) ) ) ); ?></span>
 					<?php endif; ?>
 					<div class="owp-contact-details__text">
 						<p class="owp-contact-details__label"><?php echo esc_html( $row['label'] ?? '' ); ?></p>

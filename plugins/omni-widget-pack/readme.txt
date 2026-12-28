@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.65
+Stable tag: 0.2.68
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,18 @@ link address. Paste the entire URL into a Custom Link in your WordPress menu.
 If it contains #, check for duplicate slugs, existing child pages or plain permalinks.
 
 == Changelog ==
+
+= 0.2.68 =
+* Smaller download: unused draft hero images are no longer included in the package.
+
+= 0.2.67 =
+* Right-sized images: widgets now offer every size of an uploaded image and tell the browser how large it really appears. Category FAQ photos no longer load too small on wide screens, and Contact Details icons are no longer cropped to a square.
+* Faster images: Partners, Icon & Text Groups, Image Deck and Navbar logos no longer download the full-size upload. Hidden team portraits load only when needed, and the hero background starts loading earlier.
+* Bundled default photos now ship as much smaller WebP files.
+
+= 0.2.66 =
+* Improved consistency between Elementor preview and public pages for rich text, card descriptions and link colors. Content Panel now loads its default Poppins font independently.
+* Matched Site Container font handling to the preview when custom typography is turned off.
 
 = 0.2.65 =
 * Added Category FAQ with image tabs, spreadsheet import and editable Elementor rows.

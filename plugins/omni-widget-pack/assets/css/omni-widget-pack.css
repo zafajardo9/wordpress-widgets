@@ -326,6 +326,28 @@
 	margin: 0;
 }
 
+/* Elementor sets typography on the editable region. Keep theme paragraph
+ * and list rules from replacing it, without resetting inline emphasis or links. */
+.elementor :is(
+	.owp-accordion__answer,
+	.owp-contact-details__value,
+	.owp-content-panel__body,
+	.owp-cta-banner__description,
+	.owp-cta-banner__note,
+	.owp-office-hours__body,
+	.owp-service-card__content,
+	.owp-service-overview__description,
+	.owp-service-wheel__details,
+	.owp-team__bio,
+	.owp-team__position
+) :where(p, ul, ol, li, blockquote) {
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	word-spacing: inherit;
+	text-transform: inherit;
+}
+
 .owp-widget .owp-widget-heading,
 .owp-widget .owp-widget-title {
 	font-family: var(--owp-heading-font, inherit);
@@ -351,7 +373,6 @@ a.owp-action {
 	padding: 0.625em 1.25em;
 	border-radius: 30px;
 	background: var(--owp-action-bg);
-	color: var(--owp-action-fg);
 	font-family: inherit;
 	font-size: inherit;
 	font-weight: 650;
@@ -359,6 +380,11 @@ a.owp-action {
 	text-align: center;
 	text-decoration: none;
 	transition: background-color 160ms ease;
+}
+
+a.owp-action,
+.elementor a.owp-action {
+	color: var(--owp-action-fg);
 }
 
 a.owp-action:hover,
@@ -2342,7 +2368,9 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 	font-size: 1.3125em;
 }
 
-.owp-feature-card__description {
+.owp-feature-card .owp-feature-card__description {
+	color: inherit;
+	font: inherit;
 	font-size: 0.9375em;
 }
 
@@ -2371,11 +2399,12 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 	font-size: 1.25em;
 }
 
-.owp-info-card__description {
+.owp-info-card .owp-info-card__description {
 	color: var(--owp-muted);
+	font: inherit;
 }
 
-.owp-info-card__link {
+.owp-info-card .owp-info-card__link {
 	align-self: flex-start;
 	color: var(--owp-blue);
 	font-weight: 650;
@@ -2911,7 +2940,8 @@ body:not(.elementor-editor-active) :is(.elementor-location-header, .elementor > 
 .owp-content-panel__body li::marker {
 	color: var(--owp-content-panel-bullet-color);
 }
-.owp-content-panel__body a {
+.owp-content-panel .owp-content-panel__body a {
 	color: var(--owp-content-panel-link-color);
+	font: inherit;
 	text-decoration: underline;
 }

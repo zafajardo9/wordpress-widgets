@@ -1,12 +1,13 @@
 # Omni WordPress Plugins
 
-This repository ships three independently installable WordPress plugins.
+This repository ships four independently installable WordPress plugins.
 
 | Plugin | Source | Release ZIP |
 | --- | --- | --- |
 | Omni Widget Pack for Elementor | [plugins/omni-widget-pack](plugins/omni-widget-pack) | `dist/omni-widget-pack.zip` |
 | Omni File Manager | [plugins/omni-file-manager](plugins/omni-file-manager) | `dist/omni-file-manager.zip` |
 | Omni Fonts | [plugins/omni-fonts](plugins/omni-fonts) | `dist/omni-fonts.zip` |
+| Omni Image Quality | [plugins/omni-image-quality](plugins/omni-image-quality) | `dist/omni-image-quality.zip` |
 
 Build the packages from the repository root.
 
@@ -14,6 +15,7 @@ Build the packages from the repository root.
 python build.py omni-widget-pack
 python build.py omni-file-manager
 python build.py omni-fonts
+python build.py omni-image-quality
 ```
 
 Upload each ZIP through **Plugins ? Add New Plugin ? Upload Plugin**. For local
@@ -26,6 +28,9 @@ supported text formats, and export limits.
 
 **Omni Fonts** appears under Appearance. Register fonts from the WordPress Media
 Library for Elementor and the block editor, or choose site-wide font defaults.
+
+**Omni Image Quality** appears under Media. It rebuilds image sizes from the original
+uploads, serves smaller WebP copies and corrects undersized images site-wide.
 
 ## Omni Widget Pack for Elementor
 

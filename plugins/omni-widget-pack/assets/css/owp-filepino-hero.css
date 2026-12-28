@@ -24,7 +24,7 @@
 
 .owp-filepino-hero {
 	--owp-hero-overlay: var(--owp-hero-custom-overlay, linear-gradient(rgb(9 27 44 / 22%), rgb(9 27 44 / 22%)));
-	--owp-hero-background-image: var(--owp-hero-background, url("../images/hero/skyline.png"));
+	--owp-hero-background-image: var(--owp-hero-background, url("../images/hero/skyline.webp"));
 	display: grid;
 	grid-template-rows: 1fr auto;
 	min-height: clamp(560px, calc(100cqw * 41 / 72), 820px);
@@ -273,7 +273,7 @@
 	}
 
 	.owp-filepino-hero__art {
-		--owp-hero-photo: url("../images/hero/tablet-team.png");
+		--owp-hero-photo: url("../images/hero/tablet-team.webp");
 		--owp-hero-blue-border: url("../images/hero/tablet-blue-border.svg");
 		--owp-hero-gold-slash: url("../images/hero/tablet-gold-slash.svg");
 		--owp-hero-aqua-backing: url("../images/hero/tablet-aqua-backing.svg");
@@ -347,7 +347,7 @@
 
 @container owp-filepino-hero (max-width: 767px) {
 	.owp-filepino-hero {
-		--owp-hero-background-image: var(--owp-hero-mobile-background, var(--owp-hero-background, url("../images/hero/skyline.png")));
+		--owp-hero-background-image: var(--owp-hero-mobile-background, var(--owp-hero-background, url("../images/hero/skyline.webp")));
 	}
 
 	.owp-filepino-hero.owp-hero-container {
@@ -377,7 +377,7 @@
 	}
 
 	.owp-filepino-hero__art {
-		--owp-hero-photo: url("../images/hero/team.png");
+		--owp-hero-photo: url("../images/hero/team.webp");
 		--owp-hero-blue-border: url("../images/hero/blue-border.svg");
 		--owp-hero-gold-slash: url("../images/hero/gold-slash.svg");
 		--owp-hero-aqua-backing: url("../images/hero/aqua-backing.svg");
@@ -397,7 +397,7 @@
 	}
 
 	.owp-filepino-hero__art {
-		--owp-hero-photo: url("../images/hero/compact-team.png");
+		--owp-hero-photo: url("../images/hero/compact-team.webp");
 		--owp-hero-blue-border: url("../images/hero/compact-blue-border.svg");
 		--owp-hero-gold-slash: url("../images/hero/compact-gold-slash.svg");
 		--owp-hero-aqua-backing: url("../images/hero/compact-aqua-backing.svg");
