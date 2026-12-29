@@ -25,7 +25,7 @@ final class Admin {
 	}
 
 	public static function menu() {
-		$hook = add_media_page( __( 'Omni Image Quality', 'omni-image-quality' ), __( 'Image Quality', 'omni-image-quality' ), 'upload_files', self::PAGE, [ self::class, 'page' ] );
+		$hook = add_menu_page( __( 'Omni Image Quality', 'omni-image-quality' ), __( 'Image Quality', 'omni-image-quality' ), 'upload_files', self::PAGE, [ self::class, 'page' ], 'dashicons-format-image', 11 );
 		if ( $hook ) {
 			add_action( 'load-' . $hook, [ self::class, 'assets' ] );
 		}
@@ -41,7 +41,7 @@ final class Admin {
 	}
 
 	private static function url( array $ids = [] ) {
-		return admin_url( 'upload.php?page=' . self::PAGE . ( $ids ? '&oiq_ids=' . implode( ',', $ids ) : '' ) );
+		return admin_url( 'admin.php?page=' . self::PAGE . ( $ids ? '&oiq_ids=' . implode( ',', $ids ) : '' ) );
 	}
 
 	public static function bulk_action( $actions ) {

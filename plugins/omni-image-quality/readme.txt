@@ -3,7 +3,7 @@ Contributors: omniwidgetpack
 Tags: images, webp, image quality, performance, elementor
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 
 Sharp images that load quickly, across the whole site.
@@ -12,7 +12,7 @@ Sharp images that load quickly, across the whole site.
 
 1. From the repository root, run python build.py omni-image-quality.
 2. In Plugins > Add New Plugin > Upload Plugin, install dist/omni-image-quality.zip and activate it.
-3. Back up the site, then open Media > Image Quality and click Optimize images.
+3. Back up the site, then open Image Quality in the dashboard sidebar and click Optimize images.
 4. Clear your page cache or CDN if you use one.
 
 == Description ==
@@ -34,7 +34,7 @@ No. It shows all the detail in your upload but cannot add detail that is not the
 
 = Do I need separate WebP items? =
 
-Usually not. Your pages already use WebP copies automatically. Create separate items when you want to insert, download or reuse a WebP file yourself. Open Media > Image Quality, or choose Convert to WebP in the Media Library list. Converting the same image again finds the existing item instead of making a duplicate.
+Usually not. Your pages already use WebP copies automatically. Create separate items when you want to insert, download or reuse a WebP file yourself. Open Image Quality in the dashboard sidebar, or choose Convert to WebP in the Media Library list. Converting the same image again finds the existing item instead of making a duplicate.
 
 = Who can use it? =
 
@@ -49,6 +49,9 @@ Yes. Originals and saved page content are not changed. Deactivating returns to J
 GIF, SVG and AVIF files, animated PNGs, CMYK images, images stored only on another server, and Elementor custom crop sizes. Images edited in WordPress keep their edits and existing sizes.
 
 == Changelog ==
+
+= 1.1.1 =
+* Image Quality now has its own item in the dashboard sidebar instead of sitting under Media.
 
 = 1.1.0 =
 * Convert one or several images into separate WebP items for the media picker, with file sizes and a result for each image.
