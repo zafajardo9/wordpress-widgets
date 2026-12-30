@@ -3,7 +3,7 @@ Contributors: omniwidgetpack
 Tags: images, webp, image quality, performance, elementor
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 
 Sharp images that load quickly, across the whole site.
@@ -18,7 +18,7 @@ Sharp images that load quickly, across the whole site.
 == Description ==
 
 * Rebuilds image sizes from the original upload at higher quality.
-* Creates a WebP copy of each JPEG and PNG and shows it only when it is smaller.
+* Creates a WebP copy of each JPEG and PNG and normally shows it only when it is smaller.
 * Covers Elementor background images as well as normal images.
 * Saves chosen images as separate WebP items for the WordPress and Elementor media pickers.
 * Loads a larger file when a theme or widget stretches a small one.
@@ -31,6 +31,12 @@ Images are processed on your own server. The plugin never sends them anywhere.
 = Can it fix a small or blurry original? =
 
 No. It shows all the detail in your upload but cannot add detail that is not there. For full-width sections upload images at least 2000 pixels wide.
+
+= How do I keep fine detail in a hero PNG? =
+
+Enable WebP delivery. Omni Widget Pack 0.2.71 and later automatically queue full-size PNG backgrounds and framed photos when the hero renders. WP-Cron creates the lossless copies from the server files. The existing images remain visible until the job finishes. Clear page and Elementor caches after installing both updates so the hero renders again.
+
+To enable lossless delivery immediately, open Media > Library, switch to list view, find the original PNG and choose Use lossless WebP. This creates a larger, full-resolution copy from the local PNG for every use of that full-size image. Thumbnails and other attachments keep their normal settings. Select the original PNG in Elementor. Clear any external CDN cache and verify the background URL ends in .lossless.oiq.webp. Choose Restore automatic compression to undo. A replaced or edited upload may need a new lossless copy.
 
 = Do I need separate WebP items? =
 
@@ -49,6 +55,12 @@ Yes. Originals and saved page content are not changed. Deactivating returns to J
 GIF, SVG and AVIF files, animated PNGs, CMYK images, images stored only on another server, and Elementor custom crop sizes. Images edited in WordPress keep their edits and existing sizes.
 
 == Changelog ==
+
+= 1.1.3 =
+* Automatically prepare lossless full-size PNGs for Omni Widget Pack 0.2.71 heroes via WP-Cron. Restore automatic compression opts a photo out. Responsive images now adjust when their container grows.
+
+= 1.1.2 =
+* Added a reversible lossless WebP option for individual full-size PNG photos in the Media Library list.
 
 = 1.1.1 =
 * Image Quality now has its own item in the dashboard sidebar instead of sitting under Media.

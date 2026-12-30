@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 0.2.69
+Stable tag: 0.2.71
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,12 @@ open their links. Menu items with only two levels show a single list. Colors, wi
 corner radius are under Style > Category Panel.
 
 == Changelog ==
+
+= 0.2.71 =
+* Hero Container and FilePino Hero use full-size framed photos and notify Omni Image Quality when desktop, mobile or framed PNGs need lossless copies.
+
+= 0.2.70 =
+* Hero Container and FilePino Hero now use the full WordPress attachment for desktop and mobile backgrounds on public pages. The desktop preload follows the displayed image when no mobile override is set.
 
 = 0.2.69 =
 * Navigation Bar: new Category Panel option for Desktop Submenu. Categories are listed on the left and hovering one shows its links on the right. Uses a three-level WordPress menu; phones and tablets keep the drawer.

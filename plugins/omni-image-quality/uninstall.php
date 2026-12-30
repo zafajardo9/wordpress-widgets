@@ -17,7 +17,8 @@ if ( is_dir( $oiq_uploads['basedir'] ) ) {
 }
 
 wp_unschedule_hook( 'oiq_convert_upload' );
+wp_unschedule_hook( 'oiq_prepare_hero' );
 delete_option( 'oiq_settings' );
-foreach ( array( '_oiq_signature', '_oiq_stats', '_oiq_backup', '_oiq_source_id', '_oiq_source_fingerprint' ) as $oiq_key ) {
+foreach ( array( '_oiq_hero_auto_compression', '_oiq_signature', '_oiq_stats', '_oiq_backup', '_oiq_source_id', '_oiq_source_fingerprint' ) as $oiq_key ) {
 	delete_post_meta_by_key( $oiq_key );
 }

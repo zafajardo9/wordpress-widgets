@@ -222,11 +222,9 @@ final class HeroContainer extends Widget_Nested_Base {
 	}
 
 	private function render_shell( $print_children ) {
-		if ( $print_children ) {
-			$this->preload_hero_image( $this->get_settings_for_display() );
-		}
+		$style = $print_children ? $this->hero_background_style( $this->get_settings_for_display() ) : '';
 		?>
-		<div class="owp-filepino-hero-shell">
+		<div class="owp-filepino-hero-shell"<?php if ( $style ) : ?> style="<?php echo esc_attr( $style ); ?>"<?php endif; ?>>
 			<section class="owp-filepino-hero owp-hero-container owp-widget">
 				<div class="owp-hero-container__slot">
 					<?php if ( $print_children ) {

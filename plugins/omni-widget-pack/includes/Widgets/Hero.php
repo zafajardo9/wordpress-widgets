@@ -121,7 +121,7 @@ final class Hero extends BaseWidget {
 	}
 
 	private function render_filepino( $settings, $tag ) {
-		$this->preload_hero_image( $settings );
+		$style = $this->hero_background_style( $settings );
 		$milestones = array();
 		if ( 'yes' === $settings['show_milestones'] ) {
 			foreach ( ServiceMilestones::filepino_labels() as $icon => $default_label ) {
@@ -132,7 +132,7 @@ final class Hero extends BaseWidget {
 			}
 		}
 		?>
-		<div class="owp-filepino-hero-shell">
+		<div class="owp-filepino-hero-shell"<?php if ( $style ) : ?> style="<?php echo esc_attr( $style ); ?>"<?php endif; ?>>
 			<section class="owp-filepino-hero owp-widget">
 				<div class="owp-hero__copy">
 					<?php if ( $settings['filepino_badge'] ) : ?>

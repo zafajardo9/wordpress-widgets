@@ -87,7 +87,9 @@ final class Frontend {
 		$file = $uploads['basedir'] . $relative;
 		$copy = $file . Converter::SUFFIX;
 		// An older copy means the image was replaced after it was optimized.
-		if ( is_file( $copy ) && is_file( $file ) && filemtime( $copy ) >= filemtime( $file ) ) {
+		if ( Converter::has_lossless( $file ) ) {
+			self::$known[ $url ] = $url . Converter::LOSSLESS;
+		} elseif ( is_file( $copy ) && is_file( $file ) && filemtime( $copy ) >= filemtime( $file ) ) {
 			self::$known[ $url ] = $url . Converter::SUFFIX;
 		}
 		return self::$known[ $url ];

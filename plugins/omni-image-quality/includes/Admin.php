@@ -10,6 +10,8 @@ final class Admin {
 	const SMALL = 1200;
 
 	public static function hooks() {
+		add_action( 'admin_enqueue_scripts', [ self::class, 'media_assets' ] );
+		add_action( 'wp_ajax_oiq_lossless', [ self::class, 'lossless' ] );
 		add_action( 'admin_menu', [ self::class, 'menu' ] );
 		add_action( 'admin_init', [ self::class, 'register' ] );
 		add_action( 'wp_ajax_oiq_optimize', [ self::class, 'optimize' ] );
@@ -22,6 +24,37 @@ final class Admin {
 		add_filter( 'manage_media_columns', [ self::class, 'column' ] );
 		add_action( 'manage_media_custom_column', [ self::class, 'column_value' ], 10, 2 );
 		add_filter( 'plugin_action_links_' . plugin_basename( OIQ_FILE ), [ self::class, 'link' ] );
+	}
+
+	public static function media_assets( $hook ) {
+		if ( 'upload.php' === $hook ) {
+			wp_enqueue_script( 'oiq-lossless', plugins_url( 'assets/lossless.js', OIQ_FILE ), [ 'wp-i18n' ], OIQ_VERSION, true );
+			wp_set_script_translations( 'oiq-lossless', 'omni-image-quality' );
+		}
+	}
+
+	public static function lossless() {
+		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		check_ajax_referer( 'oiq_lossless_' . $id );
+		if ( ! $id || ! Library::user_can( $id ) || 'attachment' !== get_post_type( $id ) || 'image/png' !== get_post_mime_type( $id ) ) {
+			wp_send_json_error( [ 'message' => __( 'You cannot change this image.', 'omni-image-quality' ) ], 403 );
+		}
+		$mode = $_POST['mode'] ?? '';
+		if ( ! in_array( $mode, [ 'lossless', 'auto' ], true ) || ( 'lossless' === $mode && ! Settings::all()['webp'] ) ) {
+			wp_send_json_error( [ 'message' => __( 'Check the WebP delivery setting and try again.', 'omni-image-quality' ) ], 400 );
+		}
+		wp_raise_memory_limit( 'image' );
+		if ( ! Converter::set_lossless( get_attached_file( $id ), 'lossless' === $mode ) ) {
+			wp_send_json_error( [ 'message' => __( 'Could not change the copy. Check file permissions and server support for lossless WebP.', 'omni-image-quality' ) ] );
+		}
+		if ( 'auto' === $mode ) {
+			update_post_meta( $id, Converter::HERO_OPT_OUT, 1 );
+		} else {
+			delete_post_meta( $id, Converter::HERO_OPT_OUT );
+		}
+		delete_post_meta( $id, Converter::SIGNATURE );
+		Frontend::refresh_caches();
+		wp_send_json_success();
 	}
 
 	public static function menu() {
@@ -165,6 +198,25 @@ final class Admin {
 		$width = (int) ( $metadata['width'] ?? 0 );
 		if ( $width ) {
 			echo esc_html( $width . ' × ' . (int) $metadata['height'] ) . '<br>';
+		}
+		if ( 'image/png' === get_post_mime_type( $id ) && Library::user_can( $id ) ) {
+			$file = get_attached_file( $id );
+			$lossless = Converter::has_lossless( $file );
+			if ( $lossless ) {
+				echo esc_html( sprintf( __( 'Lossless WebP (%s)', 'omni-image-quality' ), size_format( filesize( $file . Converter::LOSSLESS ), 1 ) ) ) . '<br>';
+			}
+			if ( $lossless || Settings::all()['webp'] ) {
+				printf(
+					'<button type="button" class="button-link oiq-lossless" data-id="%d" data-nonce="%s" data-mode="%s">%s</button><br>',
+					$id,
+					esc_attr( wp_create_nonce( 'oiq_lossless_' . $id ) ),
+					$lossless ? 'auto' : 'lossless',
+					$lossless ? esc_html__( 'Restore automatic compression', 'omni-image-quality' ) : esc_html__( 'Use lossless WebP', 'omni-image-quality' )
+				);
+			}
+			if ( $lossless ) {
+				return;
+			}
 		}
 		$stats = get_post_meta( $id, Converter::STATS, true );
 		if ( get_post_meta( $id, Converter::SIGNATURE, true ) !== Settings::signature() ) {

@@ -9,12 +9,17 @@ defined( 'ABSPATH' ) || exit;
 final class Converter {
 	/** photo.jpg => photo.jpg.oiq.webp. Unique, so only our own files are ever removed. */
 	const SUFFIX = '.oiq.webp';
+	const LOSSLESS = '.lossless.oiq.webp';
+	const HERO_EVENT = 'oiq_prepare_hero';
+	const HERO_OPT_OUT = '_oiq_hero_auto_compression';
 	const SIGNATURE = '_oiq_signature';
 	const STATS = '_oiq_stats';
 	const BACKUP = '_oiq_backup';
 	const TYPES = [ 'image/jpeg', 'image/png', 'image/webp' ];
 
 	public static function hooks() {
+		add_action( 'owp_hero_attachment', [ self::class, 'queue_hero' ] );
+		add_action( self::HERO_EVENT, [ self::class, 'prepare_hero' ] );
 		add_action( 'init', [ self::class, 'add_sizes' ] );
 		add_filter( 'big_image_size_threshold', [ self::class, 'limit' ], 20 );
 		add_filter( 'wp_editor_set_quality', [ self::class, 'quality' ], 20, 2 );
@@ -48,8 +53,12 @@ final class Converter {
 
 	/** Remove our copy whenever WordPress deletes the image it belongs to. */
 	public static function delete_copy( $file ) {
-		if ( is_string( $file ) && preg_match( '/\.(?:jpe?g|png)$/i', $file ) && is_file( $file . self::SUFFIX ) ) {
-			unlink( $file . self::SUFFIX );
+		if ( is_string( $file ) && preg_match( '/\.(?:jpe?g|png)$/i', $file ) ) {
+			foreach ( [ self::SUFFIX, self::LOSSLESS ] as $suffix ) {
+				if ( is_file( $file . $suffix ) ) {
+					unlink( $file . $suffix );
+				}
+			}
 		}
 		return $file;
 	}
@@ -130,12 +139,111 @@ final class Converter {
 			}
 			$before = filesize( $file );
 			$copy = preg_match( '/\.(?:jpe?g|png)$/i', $file ) ? self::copy( $file, $force ) : 0;
+			if ( $file === $main && self::has_lossless( $file ) ) {
+				$copy = filesize( $file . self::LOSSLESS );
+			}
 			$stats['before'] += $before;
 			$stats['after'] += $copy ?: $before;
 		}
 		update_post_meta( $id, self::SIGNATURE, Settings::signature() );
 		update_post_meta( $id, self::STATS, $stats );
 		return $stats;
+	}
+
+	/** Never encode a large photo during page rendering. */
+	public static function queue_hero( $id ) {
+		if ( ! self::needs_hero( $id ) || get_transient( 'oiq_hero_retry_' . $id ) || wp_next_scheduled( self::HERO_EVENT, [ $id ] ) ) {
+			return;
+		}
+		wp_schedule_single_event( time(), self::HERO_EVENT, [ $id ] );
+	}
+
+	private static function needs_hero( $id ) {
+		return 'image/png' === get_post_mime_type( $id ) && Settings::all()['webp']
+			&& ! get_post_meta( $id, self::HERO_OPT_OUT, true )
+			&& ! self::has_lossless( get_attached_file( $id ) );
+	}
+
+	public static function prepare_hero( $id ) {
+		if ( ! self::needs_hero( $id ) ) {
+			return;
+		}
+		// Back off even if the encoder exhausts the worker's memory.
+		set_transient( 'oiq_hero_retry_' . $id, 1, DAY_IN_SECONDS );
+		wp_raise_memory_limit( 'image' );
+		if ( self::set_lossless( get_attached_file( $id ), true ) ) {
+			delete_transient( 'oiq_hero_retry_' . $id );
+			Frontend::refresh_caches();
+		}
+	}
+
+	public static function has_lossless( $file ) {
+		$copy = $file . self::LOSSLESS;
+		return $file && is_file( $copy ) && is_file( $file ) && filemtime( $copy ) >= filemtime( $file );
+	}
+
+	/** An explicit full-size override. Keep the automatic copy available for undo. */
+	public static function set_lossless( $file, $enable ) {
+		if ( ! $file || ! is_file( $file ) || ! preg_match( '/\.png$/i', $file ) ) {
+			return false;
+		}
+		$copy = $file . self::LOSSLESS;
+		if ( ! $enable ) {
+			return ! is_file( $copy ) || unlink( $copy );
+		}
+		if ( self::has_lossless( $file ) ) {
+			return true;
+		}
+		$temp = $copy . '.' . wp_generate_password( 12, false ) . '.tmp';
+		try {
+			$source = getimagesize( $file );
+			if ( ! $source || IMAGETYPE_PNG !== $source[2] || ! self::is_convertible( $file ) || ! self::write( $file, $temp, 100, true ) ) {
+				return false;
+			}
+			// A successful encoder return alone does not guarantee lossless output.
+			$result = getimagesize( $temp );
+			if ( ! $result || $source[0] !== $result[0] || $source[1] !== $result[1] || ! self::lossless_stream( $temp ) ) {
+				return false;
+			}
+			return rename( $temp, $copy );
+		} catch ( \Throwable $error ) {
+			return false;
+		} finally {
+			if ( is_file( $temp ) ) {
+				unlink( $temp );
+			}
+		}
+	}
+
+	/** Skip metadata chunks such as ICC profiles before the image bitstream. */
+	private static function lossless_stream( $file ) {
+		$handle = fopen( $file, 'rb' );
+		if ( ! $handle ) {
+			return false;
+		}
+		try {
+			$header = fread( $handle, 12 );
+			if ( 'RIFF' !== substr( $header, 0, 4 ) || 'WEBP' !== substr( $header, 8 ) ) {
+				return false;
+			}
+			$size = filesize( $file );
+			while ( ftell( $handle ) + 8 <= $size ) {
+				$chunk = unpack( 'a4type/Vlength', fread( $handle, 8 ) );
+				$length = $chunk['length'];
+				if ( ftell( $handle ) + $length > $size || 'VP8 ' === $chunk['type'] ) {
+					return false;
+				}
+				if ( 'VP8L' === $chunk['type'] ) {
+					return $length >= 5 && "\x2f" === fread( $handle, 1 );
+				}
+				if ( fseek( $handle, $length + ( $length % 2 ), SEEK_CUR ) ) {
+					return false;
+				}
+			}
+			return false;
+		} finally {
+			fclose( $handle );
+		}
 	}
 
 	private static function main_file( $id, array $metadata ) {
