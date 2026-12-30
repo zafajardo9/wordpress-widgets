@@ -126,7 +126,7 @@ final class CtaBanner extends BaseWidget {
 		<div class="owp-cta-banner-shell">
 			<section class="owp-cta-banner owp-widget<?php echo $has_photo ? ' owp-cta-banner--split' : ''; ?>">
 				<?php if ( $has_photo ) : ?>
-					<div class="owp-cta-banner__photo"><?php $this->image( $settings['photo'], 'large' ); ?></div>
+					<div class="owp-cta-banner__photo"><?php $this->image( $settings['photo'], array( 'fit' => 'cover', 'slots' => array( array( 100, 'vw', 2, '(max-width: 800px)' ), array( 45, 'vw', 56 / 43 ) ) ) ); ?></div>
 				<?php endif; ?>
 				<div class="owp-cta-banner__copy">
 					<?php if ( $settings['badge'] ) : ?>

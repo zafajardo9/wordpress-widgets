@@ -103,6 +103,7 @@ final class Plugin {
 		add_action( 'elementor/frontend/after_register_styles', array( $this, 'register_styles' ) );
 		add_action( 'elementor/frontend/after_register_scripts', array( $this, 'register_scripts' ) );
 		add_action( 'elementor/editor/after_enqueue_scripts', array( $this, 'enqueue_editor_script' ) );
+		add_filter( 'wp_content_img_tag', array( Images::class, 'keep_sizes' ), 20 );
 		add_action( 'admin_menu', array( $this, 'register_widget_catalog' ) );
 		add_action( 'admin_init', array( ButtonStyles::class, 'register_setting' ) );
 		add_action( 'admin_notices', array( $this, 'render_requirements_notice' ) );

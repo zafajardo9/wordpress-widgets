@@ -180,7 +180,7 @@ final class CategoryFaq extends BaseWidget {
 				<?php foreach ( $groups as $i => $group ) : ?>
 					<button type="button" role="tab" class="owp-cfaq__tab" id="<?php echo esc_attr( "$id-tab-$i" ); ?>"
 						aria-controls="<?php echo esc_attr( "$id-panel-$i" ); ?>" aria-selected="<?php echo $i ? 'false' : 'true'; ?>" tabindex="<?php echo $i ? '-1' : '0'; ?>">
-						<?php $this->image( $group['image'], 'medium', 'owp-cfaq__image' ); ?>
+						<?php $this->image( $group['image'], array( 'class' => 'owp-cfaq__image', 'fit' => 'cover', 'slots' => array( array( 240, 'px', 240 / 140, '(max-width: 767px)' ), array( 360, 'px', 360 / 140 ) ) ) ); ?>
 						<span><?php echo esc_html( $group['label'] ); ?></span>
 					</button>
 				<?php endforeach; ?>

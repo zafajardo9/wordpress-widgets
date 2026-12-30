@@ -70,10 +70,11 @@ final class Navbar extends BaseWidget {
 		$this->field( 'desktop_submenu', esc_html__( 'Desktop Submenu', 'omni-widget-pack' ), Controls_Manager::SELECT, 'mega', array(
 			'options' => array(
 				'mega' => esc_html__( 'Centered Mega Menu', 'omni-widget-pack' ),
+				'categories' => esc_html__( 'Category Panel', 'omni-widget-pack' ),
 				'compact' => esc_html__( 'Compact Dropdown', 'omni-widget-pack' ),
 			),
 			'condition' => array( 'menu_source!' => 'manual' ),
-			'description' => esc_html__( 'Nest links under a parent item in your WordPress menu to show its submenu. Phones use the navigation drawer.', 'omni-widget-pack' ),
+			'description' => esc_html__( 'Nest links under a parent item in your WordPress menu to show its submenu. Category Panel uses three levels: menu item, category, then the links shown when the category is hovered. Phones use the navigation drawer.', 'omni-widget-pack' ),
 		) );
 		$this->field( 'owp_sticky_navigation', esc_html__( 'Sticky Navigation', 'omni-widget-pack' ), Controls_Manager::SELECT, 'yes', array(
 			'options' => array(
@@ -154,6 +155,8 @@ final class Navbar extends BaseWidget {
 		}
 		$this->end_controls_section();
 
+		$this->register_category_style();
+
 		$this->start_controls_section( 'action_style', array(
 			'label' => esc_html__( 'Action Button', 'omni-widget-pack' ),
 			'tab' => Controls_Manager::TAB_STYLE,
@@ -189,6 +192,7 @@ final class Navbar extends BaseWidget {
 		$this->typography_section( array(
 			'brand' => array( esc_html__( 'Brand Name', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__brand' ),
 			'nav' => array( esc_html__( 'Navigation', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__nav-text' ),
+			'submenu' => array( esc_html__( 'Desktop Submenu', 'omni-widget-pack' ), '.owp-navbar .owp-navbar__desktop .sub-menu .owp-navbar__nav-text' ),
 			'action' => array( esc_html__( 'Action', 'omni-widget-pack' ), '.owp-navbar .owp-action' ),
 		) );
 	}
@@ -317,6 +321,43 @@ final class Navbar extends BaseWidget {
 		$this->link( $settings['action_text'] ?? '', $link, 'owp-action owp-action--' . $variant, 'text' === $variant, array(), $this->is_current_link( $link['url'] ?? '' ) );
 	}
 
+	private function register_category_style() {
+		$this->start_controls_section( 'category_style', array(
+			'label' => esc_html__( 'Category Panel', 'omni-widget-pack' ),
+			'tab' => Controls_Manager::TAB_STYLE,
+			'condition' => array( 'desktop_submenu' => 'categories', 'menu_source!' => 'manual' ),
+		) );
+		foreach ( array(
+			'background' => esc_html__( 'Background Color', 'omni-widget-pack' ),
+			'text' => esc_html__( 'Text Color', 'omni-widget-pack' ),
+			'accent' => esc_html__( 'Highlight Color', 'omni-widget-pack' ),
+			'active_text' => esc_html__( 'Highlighted Category Text', 'omni-widget-pack' ),
+			'link_hover' => esc_html__( 'Link Hover Color', 'omni-widget-pack' ),
+		) as $property => $label ) {
+			$this->add_control( 'category_' . $property, array(
+				'label' => $label,
+				'type' => Controls_Manager::COLOR,
+				'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-category-' . str_replace( '_', '-', $property ) . ': {{VALUE}};' ),
+			) );
+		}
+		$this->add_control( 'category_width', array(
+			'label' => esc_html__( 'Panel Width', 'omni-widget-pack' ),
+			'description' => esc_html__( 'Default is 846px.', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( 'px' ),
+			'range' => array( 'px' => array( 'min' => 600, 'max' => 1280 ) ),
+			'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-category-width: {{SIZE}}{{UNIT}};' ),
+		) );
+		$this->add_control( 'category_radius', array(
+			'label' => esc_html__( 'Border Radius', 'omni-widget-pack' ),
+			'type' => Controls_Manager::SLIDER,
+			'size_units' => array( 'px' ),
+			'range' => array( 'px' => array( 'min' => 0, 'max' => 60 ) ),
+			'selectors' => array( '{{WRAPPER}} .owp-navbar' => '--owp-category-radius: {{SIZE}}{{UNIT}};' ),
+		) );
+		$this->end_controls_section();
+	}
+
 	private function register_logo_style() {
 		$this->start_controls_section( 'logo_style', array(
 			'label' => esc_html__( 'Logo', 'omni-widget-pack' ),
@@ -380,6 +421,31 @@ final class Navbar extends BaseWidget {
 	}
 
 	/**
+	 * Largest logo box across every device setting, so a resized logo stays sharp.
+	 * Relative widths depend on the page, so WordPress keeps its own sizes for those.
+	 */
+	private function logo_slots( $settings ) {
+		$width = 180;
+		$height = 52;
+		foreach ( $settings as $key => $value ) {
+			if ( ! preg_match( '/^(logo_max_width|logo_height|scroll_logo_height)(_|$)/', $key, $match ) || ! is_array( $value ) || ! is_numeric( $value['size'] ?? '' ) ) {
+				continue;
+			}
+			$unit = $value['unit'] ?? 'px';
+			if ( ! in_array( $unit, array( 'px', 'rem' ), true ) ) {
+				return array();
+			}
+			$pixels = $value['size'] * ( 'rem' === $unit ? 20 : 1 );
+			if ( 'logo_max_width' === $match[1] ) {
+				$width = max( $width, $pixels );
+			} else {
+				$height = max( $height, $pixels );
+			}
+		}
+		return array( array( $width, 'px', $width / $height ) );
+	}
+
+	/**
 	 * Print the logo (or site name), plus the scrolled logo when one is set.
 	 * CSS swaps the two on .owp-navbar__slot--scrolled, the same hook the scrolled colors use.
 	 */
@@ -387,19 +453,20 @@ final class Navbar extends BaseWidget {
 		$has_image = static function ( $image ) {
 			return ! empty( $image['id'] ) || ! empty( $image['url'] );
 		};
+		$logo_args = array( 'loading' => 'eager', 'slots' => $this->logo_slots( $settings ) );
 		$swap = $sticky && $has_image( $settings['scroll_logo'] ?? array() );
 
 		if ( $swap ) {
 			echo '<span class="owp-navbar__logo owp-navbar__logo--top">';
 		}
 		if ( $has_image( $settings['logo'] ?? array() ) ) {
-			$this->image( $settings['logo'], 'full' );
+			$this->image( $settings['logo'], $logo_args );
 		} else {
 			echo esc_html( $brand );
 		}
 		if ( $swap ) {
 			echo '</span><span class="owp-navbar__logo owp-navbar__logo--scrolled">';
-			$this->image( $settings['scroll_logo'], 'full' );
+			$this->image( $settings['scroll_logo'], $logo_args );
 			echo '</span>';
 		}
 	}
@@ -412,8 +479,10 @@ final class Navbar extends BaseWidget {
 		$source = $settings['menu_source'] ?? 'auto';
 		$menu = 'manual' === $source ? 0 : $this->resolve_menu( $source );
 		$classes = 'owp-navbar owp-widget';
-		if ( $menu && 'mega' === ( $settings['desktop_submenu'] ?? 'mega' ) ) {
-			$classes .= ' owp-navbar--mega';
+		$submenu_style = $settings['desktop_submenu'] ?? 'mega';
+		if ( $menu && in_array( $submenu_style, array( 'mega', 'categories' ), true ) ) {
+			// Category Panel builds on the mega menu layout.
+			$classes .= ' owp-navbar--mega' . ( 'categories' === $submenu_style ? ' owp-navbar--categories' : '' );
 		}
 		if ( 'floating' === ( $settings['scroll_appearance'] ?? '' ) ) {
 			$classes .= ' owp-navbar--floating';

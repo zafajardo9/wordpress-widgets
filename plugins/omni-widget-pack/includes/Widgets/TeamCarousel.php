@@ -171,7 +171,7 @@ final class TeamCarousel extends BaseWidget {
 						<div class="owp-team__position"><?php echo wp_kses_post( wpautop( $member['position'] ?? '' ) ); ?></div>
 						<div class="owp-team__bio"><?php echo wp_kses_post( wpautop( $member['bio'] ?? '' ) ); ?></div>
 					</div>
-					<?php $this->image( $member['portrait'] ?? array(), 'large', 'owp-team__portrait' ); ?>
+					<?php $this->image( $member['portrait'] ?? array(), array( 'class' => 'owp-team__portrait', 'loading' => $index ? 'lazy' : '', 'slots' => array( array( 700, 'px', 700 / 448 ) ) ) ); ?>
 				</article>
 			<?php endforeach; ?>
 			<div class="owp-team__navigation">
@@ -191,7 +191,7 @@ final class TeamCarousel extends BaseWidget {
 										<span class="owp-team__card-name"><?php echo esc_html( wp_strip_all_tags( $member['name'] ?? '' ) ?: __( 'Team member', 'omni-widget-pack' ) ); ?></span>
 										<span class="owp-team__card-position"><?php echo esc_html( wp_strip_all_tags( $member['position'] ?? '' ) ); ?></span>
 									</span>
-									<span class="owp-team__thumb" aria-hidden="true"><?php $this->image( $member['portrait'] ?? array(), 'medium' ); ?></span>
+									<span class="owp-team__thumb" aria-hidden="true"><?php $this->image( $member['portrait'] ?? array(), array( 'loading' => 'lazy', 'fit' => 'cover', 'slots' => array( array( 120, 'px', 120 / 180 ) ) ) ); ?></span>
 								</button>
 							<?php endforeach; ?>
 						</div>

@@ -233,7 +233,7 @@ final class ServiceWheel extends BaseWidget {
 			<div class="<?php echo esc_attr( $wheel_classes ); ?>">
 				<div class="owp-service-wheel__diagram" style="<?php echo esc_attr( $diagram_style ); ?>">
 					<div class="owp-service-wheel__center">
-						<?php $this->image( $logo, 'medium' ); ?>
+						<?php $this->image( $logo, array( 'slots' => array( array( 320, 'px', 1 ) ) ) ); ?>
 					</div>
 					<svg class="owp-service-wheel__clips" width="0" height="0" aria-hidden="true" focusable="false">
 						<defs>

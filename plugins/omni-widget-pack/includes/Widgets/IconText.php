@@ -260,6 +260,20 @@ final class IconText extends BaseWidget {
 		$this->end_controls_section();
 	}
 
+	/** Largest configured visual across devices, so enlarged images stay sharp. */
+	private function image_args( $settings, $cards ) {
+		$size = 40;
+		foreach ( $settings as $key => $value ) {
+			if ( preg_match( $cards ? '/^card_card_icon_size(_|$)/' : '/^group_visual(_|$)/', $key ) && is_array( $value ) && is_numeric( $value['size'] ?? '' ) ) {
+				$size = max( $size, $value['size'] );
+			}
+		}
+		return [
+			'fit' => $settings[ $cards ? 'card_fit' : 'group_fit' ] ?? 'contain',
+			'slots' => [ [ $size, 'px', 1 ] ],
+		];
+	}
+
 	protected function render() {
 		$s = $this->get_settings_for_display();
 		$items = array_values( array_filter( $s['items'] ?? [], static function ( $item ) {
@@ -282,13 +296,14 @@ final class IconText extends BaseWidget {
 				$classes[] = 'owp-it--hover-background';
 			}
 		}
+		$image_args = $this->image_args( $s, 'cards' === $layout );
 		$scrollable = in_array( $layout, [ 'arrows', 'dividers' ], true );
 		?>
 		<ul class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" <?php if ( $scrollable ) : ?>tabindex="0" aria-label="<?php echo esc_attr( $this->get_title() ); ?>"<?php endif; ?>>
 			<?php foreach ( $items as $index => $item ) : ?>
 				<li class="owp-it__item elementor-repeater-item-<?php echo esc_attr( $item['_id'] ?? $index ); ?>">
 					<?php
-					$this->render_group_item( $item );
+					$this->render_group_item( $item, $image_args );
 					if ( 'arrows' === $layout && $index < count( $items ) - 1 ) {
 						$this->render_connector( $s );
 					}
@@ -299,7 +314,7 @@ final class IconText extends BaseWidget {
 		<?php
 	}
 
-	private function render_group_item( $item ) {
+	private function render_group_item( $item, array $image_args ) {
 		$link = $item['link'] ?? [];
 		$external = ! empty( $link['is_external'] );
 		$rel = $external ? [ 'noopener', 'noreferrer' ] : [];
@@ -319,7 +334,7 @@ final class IconText extends BaseWidget {
 			<?php if ( $icon || $image ) : ?>
 				<span class="owp-it__visual">
 					<?php if ( $image ) : ?>
-						<img src="<?php echo $image; ?>" alt="<?php echo esc_attr( $item['alt'] ?? '' ); ?>" loading="lazy">
+						<?php echo \Omni\WidgetPack\Images::html( $item['image'], [ 'alt' => $item['alt'] ?? '', 'loading' => 'lazy' ] + $image_args ); ?>
 					<?php else : ?>
 						<?php Icons_Manager::render_icon( $item['icon'], [ 'aria-hidden' => 'true' ] ); ?>
 					<?php endif; ?>

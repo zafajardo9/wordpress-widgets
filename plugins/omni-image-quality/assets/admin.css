@@ -1,0 +1,9 @@
+.oiq { max-width: 960px; }
+.oiq section { margin-top: 20px; padding: 24px; background: white; border: 1px solid #c3c4c7; border-radius: 6px; }
+.oiq section h2 { margin-top: 0; }
+.oiq progress { width: 100%; height: 16px; }
+.oiq #oiq-start, .oiq #oiq-stop { margin-inline-end: 8px; }
+.oiq #oiq-errors { color: #b32d2e; overflow-wrap: anywhere; }
+.oiq [hidden] { display: none !important; }
+.oiq #oiq-list th img { width: 40px; height: 40px; margin-inline-end: 10px; object-fit: cover; vertical-align: middle; }
+.oiq #oiq-list :is(th, td) { vertical-align: middle; overflow-wrap: anywhere; }

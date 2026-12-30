@@ -12,6 +12,7 @@ use Elementor\Controls_Manager;
 use Elementor\Group_Control_Typography;
 use Elementor\Repeater;
 use Omni\WidgetPack\ButtonStyles;
+use Omni\WidgetPack\Images;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -170,17 +171,10 @@ abstract class BaseWidget extends Widget_Base {
 		<?php
 	}
 
-	protected function image( $image, $size = 'large', $class = '' ) {
-		if ( ! empty( $image['id'] ) ) {
-			$html = wp_get_attachment_image( absint( $image['id'] ), $size, false, array( 'class' => $class ) );
-			if ( $html ) {
-				echo $html;
-				return;
-			}
-		}
-		$url = esc_url( $image['url'] ?? '' );
-		if ( $url ) {
-			printf( '<img class="%s" src="%s" alt="%s">', esc_attr( $class ), $url, esc_attr( $image['alt'] ?? '' ) );
-		}
+	/**
+	 * Print a sharp, right-sized image. See Images::html() for the arguments.
+	 */
+	protected function image( $image, array $args = array() ) {
+		echo Images::html( (array) $image, $args ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped by Images.
 	}
 }

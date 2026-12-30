@@ -152,7 +152,7 @@ final class PartnersAccreditations extends BaseWidget {
 			if ( '' === $alt && ! empty( $image['id'] ) ) {
 				$alt = get_post_meta( absint( $image['id'] ), '_wp_attachment_image_alt', true );
 			}
-			$partners[] = array( 'url' => $url, 'alt' => $alt );
+			$partners[] = array( 'image' => $image, 'alt' => $alt );
 		}
 
 		$bir = $this->media_url( $settings['bir_seal'] ?? array() );
@@ -177,7 +177,7 @@ final class PartnersAccreditations extends BaseWidget {
 									$style .= '--owp-logo-' . $layout . '-columns:' . $sizes[ $index ] . ';';
 								}
 								?>
-								<li<?php if ( $style ) : ?> style="<?php echo esc_attr( $style ); ?>"<?php endif; ?>><img src="<?php echo $partner['url']; ?>" alt="<?php echo esc_attr( $partner['alt'] ); ?>" loading="lazy"></li>
+								<li<?php if ( $style ) : ?> style="<?php echo esc_attr( $style ); ?>"<?php endif; ?>><?php $this->image( $partner['image'], array( 'alt' => $partner['alt'], 'loading' => 'lazy', 'slots' => array( array( 108, 'px', 108 / 80 ) ) ) ); ?></li>
 							<?php endforeach; ?>
 						</ul>
 					<?php endif; ?>
@@ -186,10 +186,10 @@ final class PartnersAccreditations extends BaseWidget {
 			<?php if ( $bir || $npc ) : ?>
 				<div class="owp-partners__seals">
 					<?php if ( $bir ) : ?>
-						<a class="owp-partners__seal owp-partners__seal--bir" href="<?php echo $bir; ?>"><img src="<?php echo $bir; ?>" alt="<?php esc_attr_e( 'View the Bureau of Internal Revenue registration seal at full size', 'omni-widget-pack' ); ?>" loading="lazy"></a>
+						<a class="owp-partners__seal owp-partners__seal--bir" href="<?php echo $bir; ?>"><?php $this->image( $settings['bir_seal'], array( 'alt' => __( 'View the Bureau of Internal Revenue registration seal at full size', 'omni-widget-pack' ), 'loading' => 'lazy', 'slots' => array( array( 304, 'px', 0 ) ) ) ); ?></a>
 					<?php endif; ?>
 					<?php if ( $npc ) : ?>
-						<a class="owp-partners__seal owp-partners__seal--npc" href="<?php echo $npc; ?>"><img src="<?php echo $npc; ?>" alt="<?php esc_attr_e( 'View the National Privacy Commission DPO/DPS registration seal at full size', 'omni-widget-pack' ); ?>" loading="lazy"></a>
+						<a class="owp-partners__seal owp-partners__seal--npc" href="<?php echo $npc; ?>"><?php $this->image( $settings['npc_seal'], array( 'alt' => __( 'View the National Privacy Commission DPO/DPS registration seal at full size', 'omni-widget-pack' ), 'loading' => 'lazy', 'slots' => array( array( 140, 'px', 0 ) ) ) ); ?></a>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>

@@ -10,6 +10,52 @@ trait HeroControls {
 		return '{{WRAPPER}} > .owp-filepino-hero-shell, {{WRAPPER}} > .elementor-widget-container > .owp-filepino-hero-shell';
 	}
 
+	/**
+	 * Use the same attachment for the painted background and its preload.
+	 * Elementor CSS may still point at an intermediate size. Leave the editor
+	 * in control of its own CSS so changes appear immediately.
+	 */
+	protected function hero_background_style( $settings ) {
+		static $preloaded = false;
+		$desktop = $this->hero_background_url( $settings['hero_background'] ?? array() );
+		$mobile = $this->hero_background_url( $settings['hero_mobile_background'] ?? array() );
+
+		$photo = 'yes' === ( $settings['hero_hide_framed_photo'] ?? '' ) ? '' : $this->hero_background_url( $settings['hero_framed_photo'] ?? array() );
+		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() || \Elementor\Plugin::$instance->preview->is_preview_mode() ) {
+			return '';
+		}
+
+		// Only the container query knows which image is visible when both are set.
+		if ( ! $preloaded && ! $mobile ) {
+			$preloaded = true;
+			printf(
+				'<link rel="preload" as="image" href="%s" fetchpriority="high">',
+				esc_url( $desktop ?: OWP_URL . 'assets/images/hero/skyline.webp' )
+			);
+		}
+
+		$style = '';
+		if ( $desktop ) {
+			$style .= '--owp-hero-background:url("' . $desktop . '");';
+		}
+		if ( $mobile ) {
+			$style .= '--owp-hero-mobile-background:url("' . $mobile . '");';
+		}
+		if ( $photo ) {
+			$style .= '--owp-hero-custom-photo:url("' . $photo . '");--owp-hero-custom-photo-size:cover;--owp-hero-custom-photo-clip:polygon(7% 0,100% 0,93% 100%,0 100%);';
+		}
+		return $style;
+	}
+
+	private function hero_background_url( $image ) {
+		$id = absint( $image['id'] ?? 0 );
+		$url = $id ? wp_get_attachment_image_url( $id, 'full' ) : false;
+		if ( $url ) {
+			do_action( 'owp_hero_attachment', $id );
+		}
+		return esc_url_raw( $url ?: ( $image['url'] ?? '' ) );
+	}
+
 	protected function register_hero_image_controls() {
 		$shell = $this->hero_shell_selector();
 		$this->add_control( 'hero_background', array(

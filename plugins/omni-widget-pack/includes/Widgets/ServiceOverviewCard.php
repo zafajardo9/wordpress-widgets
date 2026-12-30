@@ -77,7 +77,7 @@ class ServiceOverviewCard extends BaseWidget {
 			</div>
 			<div class="owp-service-overview__aside">
 				<?php
-				$this->image( $settings['thumbnail'] ?? array(), 'medium', 'owp-service-overview__image' );
+				$this->image( $settings['thumbnail'] ?? array(), array( 'class' => 'owp-service-overview__image', 'loading' => 'lazy', 'fit' => 'cover', 'slots' => array( array( 180, 'px', 1.8 ) ) ) );
 				$this->link( $settings['action_text'] ?? '', $settings['action_url'] ?? array(), 'owp-action owp-action--primary' );
 				?>
 			</div>

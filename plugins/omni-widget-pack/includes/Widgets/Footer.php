@@ -76,7 +76,7 @@ final class Footer extends BaseWidget {
 			<div class="owp-footer__grid">
 				<div class="owp-footer__brand">
 					<?php if ( ! empty( $settings['logo']['id'] ) || ! empty( $settings['logo']['url'] ) ) :
-						$this->image( $settings['logo'], 'medium' );
+						$this->image( $settings['logo'], array( 'slots' => array( array( 180, 'px', 180 / 52 ) ) ) );
 					else : ?>
 						<p class="owp-widget-heading"><?php echo esc_html( $brand ); ?></p>
 					<?php endif; ?>

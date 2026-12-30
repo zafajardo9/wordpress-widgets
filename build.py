@@ -28,6 +28,7 @@ PLUGIN_CONSTANTS = {
     "omni-widget-pack": "OWP_VERSION",
     "omni-file-manager": "OFM_VERSION",
     "omni-fonts": "OMF_VERSION",
+    "omni-image-quality": "OIQ_VERSION",
 }
 
 EXCLUDED_DIRS = {
@@ -58,6 +59,11 @@ EXCLUDED_FILES = {
     ".editorconfig",
     "concepts_brief.md",
 }
+
+# Source artwork kept in the repository but never used by a released plugin.
+EXCLUDED_ARTWORK = (
+    "assets/images/hero/skyline-walking-*.png",
+)
 
 # Filename patterns that should never ship.
 EXCLUDED_PATTERNS = (
@@ -288,6 +294,9 @@ def should_exclude(rel: Path, script_name: str) -> bool:
 
     name = rel.name
     if name in EXCLUDED_FILES or name == script_name:
+        return True
+
+    if any(fnmatch.fnmatch(rel.as_posix(), pattern) for pattern in EXCLUDED_ARTWORK):
         return True
 
     return any(fnmatch.fnmatch(name, pattern) for pattern in EXCLUDED_PATTERNS)

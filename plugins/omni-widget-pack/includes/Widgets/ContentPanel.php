@@ -12,6 +12,7 @@ use Elementor\Group_Control_Background;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
+use Omni\WidgetPack\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,6 +20,10 @@ defined( 'ABSPATH' ) || exit;
  * A titled panel, such as an "Overview" box, with a WYSIWYG body.
  */
 class ContentPanel extends BaseWidget {
+
+	public function get_style_depends() {
+		return array_merge( parent::get_style_depends(), array( Plugin::FILEPINO_FONT_HANDLE ) );
+	}
 
 	public function get_name() {
 		return 'owp-content-panel';
